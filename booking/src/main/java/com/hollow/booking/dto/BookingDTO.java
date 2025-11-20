@@ -1,4 +1,10 @@
 package com.hollow.booking.dto;
 
-public record BookingDTO(int id, int userId, int eventsId) {
+import com.hollow.booking.enums.ConfirmStatus;
+
+import java.time.LocalDateTime;
+
+public record BookingDTO(int id, int userId, int eventsId,
+                         int bookingPlaces, LocalDateTime timeCreate, LocalDateTime confirmationTime,
+                         ConfirmStatus confirmStatus) {
 }

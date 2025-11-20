@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -26,8 +25,8 @@ public class Events {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "price")
-    private int price;
+    @Column(name = "information")
+    private String information;
 
     @Column(name = "date")
     private LocalDate date;
@@ -35,20 +34,12 @@ public class Events {
     @Column(name = "time")
     private LocalTime time;
 
-    @Column(name = "category")
-    private String category;
+    @Column(name = "places")
+    private int places;
 
-    @ManyToOne
-    @JoinColumn(name = "location_id")
-    private Location location;
+    @Column(name = "available_places")
+    private int availablePlaces;
 
-    public Events(String name, String description, int price, LocalDate date, LocalTime time, String category, Location location) {
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.date = date;
-        this.time = time;
-        this.category = category;
-        this.location = location;
-    }
+    @Column(name = "is_available")
+    private boolean isAvailable;
 }

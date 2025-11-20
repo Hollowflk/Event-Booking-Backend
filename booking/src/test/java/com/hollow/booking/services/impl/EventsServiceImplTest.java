@@ -3,7 +3,6 @@ package com.hollow.booking.services.impl;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.LocationDTO;
 import com.hollow.booking.entity.Events;
-import com.hollow.booking.entity.Location;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,16 +27,16 @@ class EventsServiceImplTest {
     @BeforeEach
     void setUp() {
         eventsService = new EventsServiceImpl(repository, new EventsMapper());
-        events = new Events(0,"NNN", "NNN", 120, LocalDate.of(2002, 9, 13),
-                LocalTime.of(11,11), "NNN", new Location("nnn", "nnn"));
+        events = new Events(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                LocalTime.of(12, 12), 50, 50, true);
     }
 
     @Test
     @DisplayName("Поиск события по id")
     void findById() {
-        int id = 1;
-        EventsDTO expected = new EventsDTO(0, "NNN", "NNN", 120, LocalDate.of(2002, 9, 13),
-                LocalTime.of(11,11), "NNN", new LocationDTO(0, "nnn", "nnn"));
+        int id = 0;
+        EventsDTO expected = new EventsDTO(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                LocalTime.of(12, 12), 50, 50, true);
 
 
         when(repository.findById(id)).thenReturn(Optional.ofNullable(events));
@@ -49,17 +48,17 @@ class EventsServiceImplTest {
     @DisplayName("Поиск всех событий")
     void findAll() {
         List<EventsDTO> expected = List.of(
-                new EventsDTO(0, "NNN", "NNN", 120, LocalDate.of(2002, 9, 13),
-                        LocalTime.of(11,11), "NNN", new LocationDTO(0, "nnn", "nnn")),
-                new EventsDTO(1, "NNfN", "NfNN", 1120, LocalDate.of(2002, 6, 13),
-                        LocalTime.of(5,17), "NNfN", new LocationDTO(0, "nnfn", "nnfn"))
+                new EventsDTO(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                        LocalTime.of(12, 12), 50, 50, true),
+                new EventsDTO(1, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                        LocalTime.of(12, 12), 50, 50, true)
         );
 
         when(repository.findAll()).thenReturn(List.of(
-                new Events(0,"NNN", "NNN", 120, LocalDate.of(2002, 9, 13),
-                        LocalTime.of(11,11), "NNN", new Location("nnn", "nnn")),
-                new Events(1,"NNfN", "NfNN", 1120, LocalDate.of(2002, 6, 13),
-                        LocalTime.of(5,17), "NNfN", new Location("nnfn", "nnfn"))
+                new Events(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                        LocalTime.of(12, 12), 50, 50, true),
+                new Events(1, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                        LocalTime.of(12, 12), 50, 50, true)
         ));
 
         assertThat(eventsService.findAll()).isEqualTo(expected);
@@ -68,8 +67,8 @@ class EventsServiceImplTest {
     @Test
     @DisplayName("Обновление события")
     void update() {
-        EventsDTO expected = new EventsDTO(0, "updated", "NNN", 120, LocalDate.of(2002, 9, 13),
-                LocalTime.of(11,11), "NNN", new LocationDTO(0, "nnn", "nnn"));
+        EventsDTO expected = new EventsDTO(0, "updated", "description", "information", LocalDate.of(2022, 11, 22),
+                LocalTime.of(12, 12), 50, 50, true);
         Events updatedEvents = events;
         updatedEvents.setName("updated");
 

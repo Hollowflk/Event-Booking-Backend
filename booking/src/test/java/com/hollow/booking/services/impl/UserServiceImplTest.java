@@ -10,7 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,16 +25,14 @@ class UserServiceImplTest {
     @BeforeEach
     void setUp() {
         userService = new UserServiceImpl(userRepository, new UserMapper());
-        user = new User(0, "user", UsersRole.USER, "user", "user", "user",
-                LocalDate.of(2002, 11, 22), "user@mail.com");
+        user = new User(0, "user", "password", UsersRole.USER);
     }
 
     @Test
     @DisplayName("Поиск пользователя по id")
     void findById() {
         int id = 0;
-        UserDTO expected = new UserDTO(0, "user", UsersRole.USER, "user", "user", "user",
-                LocalDate.of(2002, 11, 22), "user@mail.com");
+        UserDTO expected = new UserDTO(0, "user", UsersRole.USER);
         when(userRepository.findById(id)).thenReturn(Optional.ofNullable(user));
         assertThat(userService.findById(id)).isEqualTo(expected);
         verify(userRepository, times(1)).findById(id);

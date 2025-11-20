@@ -16,7 +16,8 @@ public class BookingMapper {
     
     public BookingDTO toDTO(Booking booking) {
         log.info("Преобразование booking -> bookingDto");
-        return new BookingDTO(booking.getId(), booking.getUser().getId(), booking.getEvents().getId());
+        return new BookingDTO(booking.getId(), booking.getUser().getId(), booking.getEvents().getId(),
+                booking.getBookingPlaces(), booking.getTimeCreate(), booking.getConfirmationTime(), booking.getConfirmStatus());
     }
 
     public Booking toEntity(BookingDTO dto) {
@@ -27,6 +28,7 @@ public class BookingMapper {
         Events events = new Events();
         events.setId(dto.eventsId());
 
-        return new Booking(user, events);
+        return new Booking(dto.id(), user, events,
+                dto.bookingPlaces(), dto.timeCreate(), dto.confirmationTime(), dto.confirmStatus());
     }
 }

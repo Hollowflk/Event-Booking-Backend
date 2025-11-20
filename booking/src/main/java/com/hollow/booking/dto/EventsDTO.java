@@ -4,6 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record EventsDTO(int id, String name, String description,
-                        int price, LocalDate date, LocalTime time,
-                        String category, LocationDTO locationDTO) {
+                       String information, LocalDate date, LocalTime time,
+                        int places, int availablePlaces, boolean isAvailable) {
 }

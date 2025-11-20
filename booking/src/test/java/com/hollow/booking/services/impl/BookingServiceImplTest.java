@@ -1,10 +1,10 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.BookingDTO;
+import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
 import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
-import com.hollow.booking.entity.Location;
 import com.hollow.booking.entity.User;
 import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.mapper.BookingMapper;
@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -35,16 +36,10 @@ class BookingServiceImplTest {
     void setUp() {
         BookingMapper bookingMapper = new BookingMapper();
         bookingService = new BookingServiceImpl(repository, bookingMapper);
-        Location location = new Location("locationAddress", "locationName");
 
-        user = new User(0,"userOne", UsersRole.USER,
-                "UserFirstName", "UserlastName", "UserPatronymic",
-                LocalDate.of(2000, 12, 12), "user@mail.com");
-        user.setId(1);
-
-        events = new Events("EventsName", "EventsDescription", 122,
-                LocalDate.now(), LocalTime.of(12, 12, 12), "Rock", location);
-        events.setId(1);
+        user = new User(0, "user", "user", UsersRole.USER);
+        events = new Events(0, "name", "description", "information", LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
+                100, 87, true);
 
     }
 
@@ -52,23 +47,17 @@ class BookingServiceImplTest {
     @DisplayName("Поиск всех броней")
     void findAllBooking() {
         List<BookingDTO> expected = List.of(
-                new BookingDTO(0, 0, 0),
-                new BookingDTO(0, 0, 0));
+                new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
+                        LocalDateTime.of(2025, 11, 18, 11, 11), ConfirmStatus.CONFIRM),
+                new BookingDTO(1, 0, 0, 23, LocalDateTime.of(2025, 11, 15, 11, 11),
+                        LocalDateTime.of(2025, 11, 22, 11, 11), ConfirmStatus.CONFIRM));
 
         when(repository.findAll()).thenReturn(List.of(
-                new Booking(
-                        new User(0, "user1", UsersRole.USER, "FUser", "LUser", "PaUser",
-                                LocalDate.of(2021, 1, 21), "user@mail"),
-                        new Events("eventsName1", "eDiscription", 1200,
-                                LocalDate.of(2025, 11, 11), LocalTime.of(13, 13), "Museum",
-                                new Location("locA1", "locNameA"))),
-                new Booking(
-                        new User(1, "user2", UsersRole.USER, "FUser", "LUser", "PaUser",
-                                LocalDate.of(2021, 1, 21), "user@mail"),
-                        new Events("eventsName2", "eDiscription", 1200,
-                                LocalDate.of(2025, 11, 11), LocalTime.of(13, 13), "Museum",
-                                new Location("locA2", "locNameA")))
-                ));
+                new Booking(0, user, events, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
+                        LocalDateTime.of(2025, 11, 18, 11, 11), ConfirmStatus.CONFIRM),
+                new Booking(1, user, events, 23, LocalDateTime.of(2025, 11, 15, 11, 11),
+                        LocalDateTime.of(2025, 11, 22, 11, 11), ConfirmStatus.CONFIRM)
+        ));
 
         assertThat(bookingService.findAll()).isEqualTo(expected);
         verify(repository, times(1)).findAll();
@@ -77,11 +66,14 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Создание брони")
     void createBooking() {
-        Booking booking = new Booking(user, events);
-        BookingDTO expectedDTO = new BookingDTO(0, 1, 1);
+        Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        BookingDTO expectedDTO = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
 
-        when(repository.save(Mockito.any())).thenReturn(new Booking(user, events));
-        assertThat(expectedDTO).isEqualTo(bookingService.save(booking));
+        when(repository.save(Mockito.any())).thenReturn(new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM));
+        assertThat(bookingService.save(booking)).isEqualTo(expectedDTO);
         verify(repository, times(1)).save(booking);
     }
 
@@ -89,8 +81,10 @@ class BookingServiceImplTest {
     @DisplayName("Поиск брони по id")
     void findBookingById() {
         int id = 0;
-        BookingDTO expected = new BookingDTO(0, 1, 1);
-        Booking booking = new Booking(user, events);
+        BookingDTO expected = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
         when(repository.findById(id)).thenReturn(Optional.of(booking));
         assertThat(expected).isEqualTo(bookingService.findById(id));
 
@@ -108,12 +102,14 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Обновление брони")
     void updateBooking() {
-        BookingDTO expected = new BookingDTO(0, 1, 1);
-        Booking booking = new Booking(user, events);
+        BookingDTO expected = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
 
         when(repository.save(any())).thenReturn(booking);
 
-        assertThat(expected).isEqualTo(bookingService.update(booking));
+        assertThat(bookingService.update(booking)).isEqualTo(expected);
     }
 
     @Test

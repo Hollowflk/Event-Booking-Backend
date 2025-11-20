@@ -5,9 +5,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -31,31 +29,19 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UsersRole role;
 
-    @Column(name = "first_name")
-    private String firstName;
-
-    @Column(name = "last_name")
-    private String lastName;
-
-    @Column(name = "patronymic")
-    private String patronymic;
-
-    @Column(name = "birthday")
-    private LocalDate birthday;
-
-    @Column(name = "email")
-    private String email;
-
     @OneToMany(mappedBy = "user")
     private List<Booking> bookings;
 
-    public User(int id, String username, UsersRole role, String firstName, String lastName, String patronymic, LocalDate birthday, String email) {
+    public User(int id, String username, String password, UsersRole role) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.role = role;
+    }
+
+    public User(int id, String username, UsersRole role) {
+        this.id = id;
         this.username = username;
         this.role = role;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.patronymic = patronymic;
-        this.birthday = birthday;
-        this.email = email;
     }
 }

@@ -14,12 +14,7 @@ public class UserMapper {
         return new UserDTO(
                 user.getId(),
                 user.getUsername(),
-                user.getRole(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getPatronymic(),
-                user.getBirthday(),
-                user.getEmail()
+                user.getRole()
         );
     }
 
@@ -28,12 +23,7 @@ public class UserMapper {
         return new User(
                 userDTO.id(),
                 userDTO.username(),
-                userDTO.usersRole(),
-                userDTO.firstName(),
-                userDTO.lastName(),
-                userDTO.patronymic(),
-                userDTO.birthday(),
-                userDTO.email()
+                userDTO.usersRole()
         );
     }
 }

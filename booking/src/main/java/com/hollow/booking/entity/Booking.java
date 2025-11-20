@@ -1,10 +1,12 @@
 package com.hollow.booking.entity;
 
+import com.hollow.booking.enums.ConfirmStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "booking")
@@ -25,8 +27,16 @@ public class Booking {
     @JoinColumn(name = "events_id")
     private Events events;
 
-    public Booking(User user, Events events) {
-        this.user = user;
-        this.events = events;
-    }
+    @Column(name = "booking_places")
+    private int bookingPlaces;
+
+    @Column(name = "time_create")
+    private LocalDateTime timeCreate;
+
+    @Column(name = "confirmation_time")
+    private LocalDateTime confirmationTime;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "confirm_status")
+    private ConfirmStatus confirmStatus;
 }
