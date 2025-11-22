@@ -38,7 +38,7 @@ class BookingServiceImplTest {
         bookingService = new BookingServiceImpl(repository, bookingMapper);
 
         user = new User(0, "user", "user", UsersRole.USER);
-        events = new Events(0, "name", "description", "information", LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
+        events = new Events(0, "name", "description",  LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
                 100, 87, true);
 
     }

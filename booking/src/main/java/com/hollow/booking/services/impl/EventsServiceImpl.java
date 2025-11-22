@@ -1,6 +1,7 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.EventsDTO;
+import com.hollow.booking.dto.requests.RequestEvent;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.mapper.EventsMapper;
@@ -18,44 +19,59 @@ import java.util.List;
 @Slf4j
 public class EventsServiceImpl implements EventsService {
 
-    private final EventsRepository repository;
+    private final EventsRepository eventsRepository;
     private final EventsMapper eventsMapper;
 
     @Override
     @Transactional(readOnly = true)
     public EventsDTO findById(int id) {
         log.info("Поиск события по id {}", id);
-        return eventsMapper.toDTO(repository.findById(id).orElseThrow(() -> new EventsNotFoundException("Событие не найдено!")));
+        return eventsMapper.toDTO(eventsRepository.findById(id).orElseThrow(() -> new EventsNotFoundException("Мероприятие не найдено")));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EventsDTO> findAll() {
         log.info("Поиск всех событий");
-        return repository.findAll().stream()
+        return eventsRepository.findAll().stream()
                 .map(eventsMapper::toDTO)
                 .toList();
     }
 
     @Override
     @Transactional
-    public EventsDTO update(Events updatedEvents) {
+    public EventsDTO update(int eventId, RequestEvent updatedEvents) {
         log.info("Обновление события");
-        return eventsMapper.toDTO(repository.save(updatedEvents));
+        Events events = eventsRepository.findById(eventId).orElseThrow(() -> new EventsNotFoundException("Мероприятие не найдено"));
+        events.setName(updatedEvents.name());
+        events.setDescription(updatedEvents.description());
+        events.setDate(updatedEvents.date());
+        events.setTime(updatedEvents.time());
+        events.setPlaces(updatedEvents.places());
+        eventsRepository.save(events);
+        return eventsMapper.toDTO(events);
     }
 
     @Override
     @Transactional
     public void delete(int id) {
         log.info("Удаление события с id {}", id);
-        repository.deleteById(id);
+        eventsRepository.deleteById(id);
     }
 
     @Override
     @Transactional
-    public EventsDTO save(Events events) {
-        log.info("Сохранение события");
-        repository.save(events);
+    public EventsDTO save(RequestEvent requestEvents) {
+        log.info("Сохранение мероприятия");
+        Events events = new Events();
+        events.setName(requestEvents.name());
+        events.setDescription(requestEvents.description());
+        events.setDate(requestEvents.date());
+        events.setTime(requestEvents.time());
+        events.setPlaces(requestEvents.places());
+        events.setAvailablePlaces(requestEvents.places());
+        events.setAvailable(true);
+        eventsRepository.save(events);
         return eventsMapper.toDTO(events);
     }
 }

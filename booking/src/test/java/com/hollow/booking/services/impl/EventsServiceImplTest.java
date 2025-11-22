@@ -1,7 +1,7 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.LocationDTO;
+import com.hollow.booking.dto.requests.RequestEvent;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
@@ -27,7 +27,7 @@ class EventsServiceImplTest {
     @BeforeEach
     void setUp() {
         eventsService = new EventsServiceImpl(repository, new EventsMapper());
-        events = new Events(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+        events = new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
                 LocalTime.of(12, 12), 50, 50, true);
     }
 
@@ -35,7 +35,7 @@ class EventsServiceImplTest {
     @DisplayName("Поиск события по id")
     void findById() {
         int id = 0;
-        EventsDTO expected = new EventsDTO(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+        EventsDTO expected = new EventsDTO(0, "name", "description", LocalDate.of(2022, 11, 22),
                 LocalTime.of(12, 12), 50, 50, true);
 
 
@@ -48,33 +48,38 @@ class EventsServiceImplTest {
     @DisplayName("Поиск всех событий")
     void findAll() {
         List<EventsDTO> expected = List.of(
-                new EventsDTO(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                new EventsDTO(0, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true),
-                new EventsDTO(1, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                new EventsDTO(1, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true)
         );
 
         when(repository.findAll()).thenReturn(List.of(
-                new Events(0, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true),
-                new Events(1, "name", "description", "information", LocalDate.of(2022, 11, 22),
+                new Events(1, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true)
         ));
 
         assertThat(eventsService.findAll()).isEqualTo(expected);
         verify(repository, times(1)).findAll();
     }
+
     @Test
     @DisplayName("Обновление события")
     void update() {
-        EventsDTO expected = new EventsDTO(0, "updated", "description", "information", LocalDate.of(2022, 11, 22),
-                LocalTime.of(12, 12), 50, 50, true);
-        Events updatedEvents = events;
-        updatedEvents.setName("updated");
+        int id = 0;
+        RequestEvent request = new RequestEvent("updated", "description",
+                LocalDate.of(2022, 11, 22), LocalTime.of(12, 12), 50);
 
-        when(repository.save(events)).thenReturn(updatedEvents);
-        assertThat(eventsService.update(events)).isEqualTo(expected);
-        verify(repository, times(1)).save(events);
+        EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDate.of(2022, 11, 22),
+                LocalTime.of(12, 12), 50, 50, true);
+
+        Events updatedEvent = events;
+        updatedEvent.setName("updated");
+        when(repository.findById(id)).thenReturn(Optional.of(updatedEvent));
+        assertThat(eventsService.update(id, request)).isEqualTo(expected);
+        verify(repository, times(1)).save(updatedEvent);
     }
 
     @Test
@@ -88,7 +93,14 @@ class EventsServiceImplTest {
     @Test
     @DisplayName("Сохранение события")
     void save() {
-        eventsService.save(events);
-        verify(repository, times(1)).save(events);
+        RequestEvent request = new RequestEvent("name", "description",
+                LocalDate.of(2022, 11, 22), LocalTime.of(12, 12), 50);
+        when(repository.save(any(Events.class))).thenAnswer(invocationOnMock -> {
+            Events argument = invocationOnMock.getArgument(0);
+            argument.setId(0);
+            return argument;
+        });
+        eventsService.save(request);
+        verify(repository, times(1)).save(any(Events.class));
     }
 }
