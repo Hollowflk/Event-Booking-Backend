@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -16,8 +17,7 @@ import java.util.List;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private UUID id;
 
     @Column(name = "username")
     private String username;
@@ -32,14 +32,14 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<Booking> bookings;
 
-    public User(int id, String username, String password, UsersRole role) {
+    public User(UUID id, String username, String password, UsersRole role) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.role = role;
     }
 
-    public User(int id, String username, UsersRole role) {
+    public User(UUID id, String username, UsersRole role) {
         this.id = id;
         this.username = username;
         this.role = role;

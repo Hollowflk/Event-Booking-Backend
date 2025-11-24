@@ -1,6 +1,7 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.UserDTO;
+import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.entity.User;
 import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.mapper.UserMapper;
@@ -9,8 +10,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,27 +23,32 @@ class UserServiceImplTest {
 
     private UserServiceImpl userService;
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
+    private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
     private User user;
+    private UUID userId;
 
     @BeforeEach
     void setUp() {
-        userService = new UserServiceImpl(userRepository, new UserMapper());
-        user = new User(0, "user", "password", UsersRole.USER);
+        userId = UUID.randomUUID();
+        userService = new UserServiceImpl(userRepository, passwordEncoder, new UserMapper());
+        user = new User(userId, "user", "password", UsersRole.USER);
     }
 
     @Test
     @DisplayName("Поиск пользователя по id")
     void findById() {
         int id = 0;
-        UserDTO expected = new UserDTO(0, "user", UsersRole.USER);
+        UserDTO expected = new UserDTO(userId, "user", UsersRole.USER);
         when(userRepository.findById(id)).thenReturn(Optional.ofNullable(user));
         assertThat(userService.findById(id)).isEqualTo(expected);
         verify(userRepository, times(1)).findById(id);
     }
 
     @Test
+    @DisplayName("Сохранение пользователя")
     void save() {
-        userService.save(user);
-        verify(userRepository, times(1)).save(user);
+        RegisterUserRequest request = new RegisterUserRequest("username", "password");
+        userService.save(request);
+        verify(userRepository, times(1)).save(any(User.class));
     }
 }

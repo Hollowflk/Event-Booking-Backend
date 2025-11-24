@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,13 +32,15 @@ class BookingServiceImplTest {
     private BookingServiceImpl bookingService;
     private User user;
     private Events events;
+    private UUID uuid;
 
     @BeforeEach
     void setUp() {
+        uuid = UUID.randomUUID();
         BookingMapper bookingMapper = new BookingMapper();
         bookingService = new BookingServiceImpl(repository, bookingMapper);
 
-        user = new User(0, "user", "user", UsersRole.USER);
+        user = new User(uuid, "user", "user", UsersRole.USER);
         events = new Events(0, "name", "description",  LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
                 100, 87, true);
 
@@ -47,9 +50,9 @@ class BookingServiceImplTest {
     @DisplayName("Поиск всех броней")
     void findAllBooking() {
         List<BookingDTO> expected = List.of(
-                new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
+                new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
                         LocalDateTime.of(2025, 11, 18, 11, 11), ConfirmStatus.CONFIRM),
-                new BookingDTO(1, 0, 0, 23, LocalDateTime.of(2025, 11, 15, 11, 11),
+                new BookingDTO(1, uuid, 0, 23, LocalDateTime.of(2025, 11, 15, 11, 11),
                         LocalDateTime.of(2025, 11, 22, 11, 11), ConfirmStatus.CONFIRM));
 
         when(repository.findAll()).thenReturn(List.of(
@@ -68,7 +71,7 @@ class BookingServiceImplTest {
     void createBooking() {
         Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
-        BookingDTO expectedDTO = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+        BookingDTO expectedDTO = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
 
         when(repository.save(Mockito.any())).thenReturn(new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
@@ -81,7 +84,7 @@ class BookingServiceImplTest {
     @DisplayName("Поиск брони по id")
     void findBookingById() {
         int id = 0;
-        BookingDTO expected = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+        BookingDTO expected = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
         Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
@@ -102,7 +105,7 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Обновление брони")
     void updateBooking() {
-        BookingDTO expected = new BookingDTO(0, 0, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+        BookingDTO expected = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
         Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);

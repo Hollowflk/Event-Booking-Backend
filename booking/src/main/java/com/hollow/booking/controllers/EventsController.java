@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,21 +32,21 @@ public class EventsController {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.findById(id));
     }
 
-    // TODO: Добавить проверку роли админа
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/api/v1/admin/events")
     @Operation(summary = "Создает мероприятия", description = "Может создать только администратор")
     public ResponseEntity<EventsDTO> createEvent(@RequestBody RequestEvent request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventsService.save(request));
     }
 
-    // TODO: Добавить проверку роли админа
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/api/v1/admin/events/{id}")
     @Operation(summary = "Обновление мероприятия", description = "Может изменять только администратор")
     public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody RequestEvent req) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.update(id, req));
     }
 
-    // TODO: Добавить проверку роли админа
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/api/v1/admin/events/{id}")
     @Operation(summary = "Удаление мероприятия", description = "Может удалить только администратор")
     public ResponseEntity<HttpStatus> deleteEvent(@PathVariable int id) {
