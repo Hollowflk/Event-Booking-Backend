@@ -1,6 +1,7 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.BookingDTO;
+import com.hollow.booking.dto.requests.RequestBooking;
 import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
 import com.hollow.booking.entity.Booking;
@@ -9,6 +10,8 @@ import com.hollow.booking.entity.User;
 import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.mapper.BookingMapper;
 import com.hollow.booking.repository.BookingRepository;
+import com.hollow.booking.repository.EventsRepository;
+import com.hollow.booking.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,6 +32,8 @@ import static org.mockito.Mockito.*;
 class BookingServiceImplTest {
 
     private final BookingRepository repository = Mockito.mock(BookingRepository.class);
+    private final UserRepository userRepository = Mockito.mock(UserRepository.class);
+    private final EventsRepository eventsRepository = Mockito.mock(EventsRepository.class);
     private BookingServiceImpl bookingService;
     private User user;
     private Events events;
@@ -38,7 +43,7 @@ class BookingServiceImplTest {
     void setUp() {
         uuid = UUID.randomUUID();
         BookingMapper bookingMapper = new BookingMapper();
-        bookingService = new BookingServiceImpl(repository, bookingMapper);
+        bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper);
 
         user = new User(uuid, "user", "user", UsersRole.USER);
         events = new Events(0, "name", "description",  LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
@@ -69,20 +74,27 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Создание брони")
     void createBooking() {
-        Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
         BookingDTO expectedDTO = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.WAIT_CONFIRM);
 
-        when(repository.save(Mockito.any())).thenReturn(new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM));
-        assertThat(bookingService.save(booking)).isEqualTo(expectedDTO);
-        verify(repository, times(1)).save(booking);
+        RequestBooking requestBooking = new RequestBooking(0, 3);
+
+        when(userRepository.findByUsername("user")).thenReturn(Optional.ofNullable(user));
+        when(eventsRepository.findById(any())).thenReturn(Optional.ofNullable(events));
+        when(repository.save(Mockito.any(Booking.class))).thenAnswer(invocationOnMock -> {
+            Booking argument = invocationOnMock.getArgument(0);
+            argument.setTimeCreate(LocalDateTime.of(2011, 11, 11, 11, 11));
+            argument.setConfirmationTime(LocalDateTime.of(2011, 11, 18, 11, 11));
+            return argument;
+        });
+
+        assertThat(bookingService.save(requestBooking, "user")).isEqualTo(expectedDTO);
+        verify(repository, times(1)).save(any(Booking.class));
     }
 
     @Test
     @DisplayName("Поиск брони по id")
-    void findBookingById() {
+    void findBookingByUsernameById() {
         int id = 0;
         BookingDTO expected = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
