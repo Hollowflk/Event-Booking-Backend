@@ -5,6 +5,8 @@ import com.hollow.booking.dto.requests.RequestEvent;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
+import com.hollow.booking.repository.UserRepository;
+import com.hollow.booking.services.Notification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,12 +23,14 @@ import static org.mockito.Mockito.*;
 class EventsServiceImplTest {
 
     private final EventsRepository repository = Mockito.mock(EventsRepository.class);
+    private final UserRepository userRepository = Mockito.mock(UserRepository.class);
+    private final Notification notification = Mockito.mock(Notification.class);
     private EventsServiceImpl eventsService;
     private Events events;
 
     @BeforeEach
     void setUp() {
-        eventsService = new EventsServiceImpl(repository, new EventsMapper());
+        eventsService = new EventsServiceImpl(repository, new EventsMapper(), userRepository, notification);
         events = new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
                 LocalTime.of(12, 12), 50, 50, true);
     }

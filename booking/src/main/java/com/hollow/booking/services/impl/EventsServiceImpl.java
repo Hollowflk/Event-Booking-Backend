@@ -3,10 +3,13 @@ package com.hollow.booking.services.impl;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.RequestEvent;
 import com.hollow.booking.entity.Events;
+import com.hollow.booking.entity.User;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
+import com.hollow.booking.repository.UserRepository;
 import com.hollow.booking.services.EventsService;
+import com.hollow.booking.services.Notification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,8 @@ public class EventsServiceImpl implements EventsService {
 
     private final EventsRepository eventsRepository;
     private final EventsMapper eventsMapper;
+    private final UserRepository userRepository;
+    private final Notification notification;
 
     @Override
     @Transactional(readOnly = true)
@@ -72,6 +77,13 @@ public class EventsServiceImpl implements EventsService {
         events.setAvailablePlaces(requestEvents.places());
         events.setAvailable(true);
         eventsRepository.save(events);
+        userRepository.findAll()
+                .stream()
+                .filter(user -> user.getSetting().isNotificationAboutNewEvent())
+                .forEach(user -> notification.send(user.getUsername(),
+                        "Новое мероприятие!",
+                        String.format("%s%n%n%s%n%n Дата и время проведения: %s %s",
+                                events.getName(), events.getDescription(), events.getDate(), events.getTime())));
         return eventsMapper.toDTO(events);
     }
 }

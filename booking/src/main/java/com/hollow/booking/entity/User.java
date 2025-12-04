@@ -29,6 +29,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UsersRole role;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private NotificationSetting setting;
+
     @OneToMany(mappedBy = "user")
     private List<Booking> bookings;
 

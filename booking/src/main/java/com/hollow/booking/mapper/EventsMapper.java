@@ -1,7 +1,6 @@
 package com.hollow.booking.mapper;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.LocationDTO;
 import com.hollow.booking.entity.Events;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
