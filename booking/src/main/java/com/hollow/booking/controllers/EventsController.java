@@ -20,34 +20,34 @@ public class EventsController {
 
     private final EventsServiceImpl eventsService;
 
-    @GetMapping("/api/v1/events")
+    @GetMapping("/events")
     @Operation(summary = "Получение всех мероприятий")
     public ResponseEntity<List<EventsDTO>> getEvents() {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.findAll());
     }
 
-    @GetMapping("/api/v1/events/{id}")
+    @GetMapping("/events/{id}")
     @Operation(summary = "Получение мероприятия по id")
     public ResponseEntity<EventsDTO> getEventsById(@PathVariable int id) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.findById(id));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/api/v1/admin/events")
+    @PostMapping("/admin/events")
     @Operation(summary = "Создает мероприятия", description = "Может создать только администратор")
     public ResponseEntity<EventsDTO> createEvent(@RequestBody RequestEvent request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventsService.save(request));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/api/v1/admin/events/{id}")
+    @PutMapping("/events/{id}")
     @Operation(summary = "Обновление мероприятия", description = "Может изменять только администратор")
     public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody RequestEvent req) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.update(id, req));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/api/v1/admin/events/{id}")
+    @DeleteMapping("/events/{id}")
     @Operation(summary = "Удаление мероприятия", description = "Может удалить только администратор")
     public ResponseEntity<HttpStatus> deleteEvent(@PathVariable int id) {
         eventsService.delete(id);

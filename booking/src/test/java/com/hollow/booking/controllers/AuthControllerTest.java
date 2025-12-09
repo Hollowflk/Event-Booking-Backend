@@ -42,7 +42,7 @@ class AuthControllerTest {
     void register() throws Exception {
         RegisterUserRequest request = new RegisterUserRequest("user", "password");
 
-        mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
@@ -58,7 +58,7 @@ class AuthControllerTest {
         Authentication authentication = Mockito.mock(Authentication.class);
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
 
-        mockMvc.perform(post("/api/v1/auth/login")
+        mockMvc.perform(post("/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userLoginRequest)))
                 .andExpect(status().isOk());

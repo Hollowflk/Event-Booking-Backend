@@ -58,7 +58,7 @@ class BookingControllerTest {
 
 
         when(bookingService.findBookingByUsername("testUser")).thenReturn(dtoList);
-        mockMvc.perform(get("/api/v1/bookings"))
+        mockMvc.perform(get("/bookings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").exists())
                 .andExpect(jsonPath("$.length()").value(3));
@@ -74,7 +74,7 @@ class BookingControllerTest {
                 LocalDateTime.of(2025, 12, 4, 10,51), ConfirmStatus.WAIT_CONFIRM);
 
         when(bookingService.save(requestBooking, "testUser")).thenReturn(expect);
-        mockMvc.perform(post("/api/v1/bookings")
+        mockMvc.perform(post("/bookings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(requestBooking)))
                 .andExpect(status().isCreated())
@@ -86,7 +86,7 @@ class BookingControllerTest {
     @DisplayName("Отмена брони")
     void deleteBooking() throws Exception {
         int id = 1;
-        mockMvc.perform(delete("/api/v1/bookings/{id}", id))
+        mockMvc.perform(delete("/bookings/{id}", id))
                 .andExpect(status().isNoContent());
         verify(bookingService, times(1)).delete(id);
     }
@@ -105,7 +105,7 @@ class BookingControllerTest {
 
         when(bookingService.findAll()).thenReturn(dtoList);
 
-        mockMvc.perform(get("/api/v1/admin/bookings"))
+        mockMvc.perform(get("/admin/bookings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3));
 
@@ -117,7 +117,7 @@ class BookingControllerTest {
     @DisplayName("Проверка подтверждения.")
     void confirm() throws Exception {
         int id = 1;
-        mockMvc.perform(put("/api/v1/admin/bookings/{id}/confirm", id))
+        mockMvc.perform(put("/admin/bookings/{id}/confirm", id))
                 .andExpect(status().isOk());
         verify(bookingService, times(1)).confirm(id);
     }
@@ -126,7 +126,7 @@ class BookingControllerTest {
     @DisplayName("Удаление бронирования.")
     void deleteForAdmin() throws Exception {
         int id = 1;
-        mockMvc.perform(delete("/api/v1/admin/bookings/{id}", id))
+        mockMvc.perform(delete("/admin/bookings/{id}", id))
                 .andExpect(status().isNoContent());
         verify(bookingService, times(1)).delete(id);
     }

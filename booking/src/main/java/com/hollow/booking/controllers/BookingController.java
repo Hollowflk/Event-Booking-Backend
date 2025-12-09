@@ -22,20 +22,20 @@ public class BookingController {
 
     private final BookingServiceImpl bookingService;
 
-    @GetMapping("/api/v1/bookings")
+    @GetMapping("/bookings")
     @Operation(summary = "Получение моих бронирований")
     public ResponseEntity<List<BookingDTO>> getBooking(@AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.OK).body(bookingService.findBookingByUsername(userDetails.getUsername()));
     }
 
-    @PostMapping("/api/v1/bookings")
+    @PostMapping("/bookings")
     @Operation(summary = "Создание бронирования")
     public ResponseEntity<BookingDTO> create(@RequestBody RequestBooking request,
                                              @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.save(request, userDetails.getUsername()));
     }
 
-    @DeleteMapping("/api/v1/bookings/{id}")
+    @DeleteMapping("/bookings/{id}")
     @PreAuthorize("@ownerCheck.isOwner(#id, authentication)")
     @Operation(summary = "Отмена бронирования", description = "Может отменить только владелец брони.")
     public ResponseEntity<Void> delete(@PathVariable int id) {
@@ -44,14 +44,14 @@ public class BookingController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/api/v1/admin/bookings")
+    @GetMapping("/admin/bookings")
     @Operation(summary = "Получение всех броней.", description = "Только для администратора.")
     public ResponseEntity<List<BookingDTO>> getAllBooking() {
         return ResponseEntity.status(HttpStatus.OK).body(bookingService.findAll());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("api/v1/admin/bookings/{id}/confirm")
+    @PutMapping("/admin/bookings/{id}/confirm")
     @Operation(summary = "Подтверждение брони.", description = "Только для администратора.")
     public ResponseEntity<Void> confirm(@PathVariable int id) {
         bookingService.confirm(id);
@@ -59,7 +59,7 @@ public class BookingController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("api/v1/admin/bookings/{id}")
+    @DeleteMapping("/admin/bookings/{id}")
     @Operation(summary = "Удаление бронирования", description = "Только для администратора.")
     public ResponseEntity<Void> deleteForAdmin(@PathVariable int id) {
         bookingService.delete(id);

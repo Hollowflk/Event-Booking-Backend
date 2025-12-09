@@ -44,15 +44,15 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDTO save(RegisterUserRequest request) {
-        log.info("Сохраннение пользователя.");
-        if (request.username() == null || request.username().isBlank())
-            throw new IllegalArgumentException("Введите имя пользователя.");
+        log.info("Сохранение пользователя.");
+        if (request.email() == null || request.email().isBlank())
+            throw new IllegalArgumentException("Введите имя почту.");
         if (request.password() == null || request.password().isBlank())
             throw new IllegalArgumentException("Введите пароль.");
 
         User user = new User();
         user.setId(UUID.randomUUID());
-        user.setUsername(request.username());
+        user.setUsername(request.email());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(UsersRole.USER);
 
