@@ -11,8 +11,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +42,8 @@ class EventsServiceImplTest {
     @DisplayName("Поиск события по id")
     void findById() {
         int id = 0;
-        EventsDTO expected = new EventsDTO(0, "name", "description", LocalDate.of(2022, 11, 22),
-                LocalTime.of(12, 12), 50, 50, true);
+        EventsDTO expected = new EventsDTO(0, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
+                50, 50, true);
 
 
         when(repository.findById(id)).thenReturn(Optional.ofNullable(events));
@@ -52,21 +55,21 @@ class EventsServiceImplTest {
     @DisplayName("Поиск всех событий")
     void findAll() {
         List<EventsDTO> expected = List.of(
-                new EventsDTO(0, "name", "description", LocalDate.of(2022, 11, 22),
-                        LocalTime.of(12, 12), 50, 50, true),
-                new EventsDTO(1, "name", "description", LocalDate.of(2022, 11, 22),
-                        LocalTime.of(12, 12), 50, 50, true)
+                new EventsDTO(0, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
+                        50, 50, true),
+                new EventsDTO(1, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
+                        50, 50, true)
         );
 
-        when(repository.findAll()).thenReturn(List.of(
+        when(repository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true),
                 new Events(1, "name", "description", LocalDate.of(2022, 11, 22),
                         LocalTime.of(12, 12), 50, 50, true)
-        ));
+        )));
 
-        assertThat(eventsService.findAll()).isEqualTo(expected);
-        verify(repository, times(1)).findAll();
+        assertThat(eventsService.findAll(Pageable.ofSize(1)).getContent()).isEqualTo(expected);
+        verify(repository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
@@ -76,11 +79,11 @@ class EventsServiceImplTest {
         RequestEvent request = new RequestEvent("updated", "description",
                 LocalDate.of(2022, 11, 22), LocalTime.of(12, 12), 50);
 
-        EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDate.of(2022, 11, 22),
-                LocalTime.of(12, 12), 50, 50, true);
+        EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
+                50, 50, true);
 
         Events updatedEvent = events;
-        updatedEvent.setName("updated");
+        updatedEvent.setTitle("updated");
         when(repository.findById(id)).thenReturn(Optional.of(updatedEvent));
         assertThat(eventsService.update(id, request)).isEqualTo(expected);
         verify(repository, times(1)).save(updatedEvent);

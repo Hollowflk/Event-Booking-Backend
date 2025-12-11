@@ -1,8 +1,10 @@
 package com.hollow.booking.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hollow.booking.config.TokenFilter;
 import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.dto.requests.UserLoginRequest;
+import com.hollow.booking.services.JwtService;
 import com.hollow.booking.services.impl.UserServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -37,12 +40,18 @@ class AuthControllerTest {
     @MockitoBean
     private AuthenticationManager authenticationManager;
 
+    @MockitoBean
+    private TokenFilter tokenFilter;
+
+    @MockitoBean
+    private JwtService jwtService;
+
     @Test
     @DisplayName("Проверка регистрации")
     void register() throws Exception {
         RegisterUserRequest request = new RegisterUserRequest("user", "password");
 
-        mockMvc.perform(post("/register")
+        mockMvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
@@ -56,9 +65,11 @@ class AuthControllerTest {
         UserLoginRequest userLoginRequest = new UserLoginRequest("user", "password");
 
         Authentication authentication = Mockito.mock(Authentication.class);
+        UserDetails userDetails = Mockito.mock(UserDetails.class);
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(authentication.getPrincipal()).thenReturn(userDetails);
 
-        mockMvc.perform(post("/login")
+        mockMvc.perform(post("/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userLoginRequest)))
                 .andExpect(status().isOk());

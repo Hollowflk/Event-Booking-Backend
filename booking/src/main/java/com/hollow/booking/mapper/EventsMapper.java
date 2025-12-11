@@ -5,22 +5,37 @@ import com.hollow.booking.entity.Events;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 @Slf4j
 public class EventsMapper {
 
     public EventsDTO toDTO(Events events) {
         log.info("Преобразование events -> eventsDTO");
-        return new EventsDTO(events.getId(), events.getName(), events.getDescription(),
-                events.getDate(), events.getTime(),
-                events.getPlaces(), events.getAvailablePlaces(), events.isAvailable());
+        return EventsDTO.builder()
+                .id(events.getId())
+                .title(events.getTitle())
+                .description(events.getDescription())
+                .dateTime(LocalDateTime.of(events.getDate(), events.getTime()))
+                .totalTickets(events.getPlaces())
+                .availableTickets(events.getAvailablePlaces())
+                .isAvailable(events.isAvailable())
+                .build();
     }
 
     public Events toEntity(EventsDTO dto) {
         log.info("Преобразование eventsDTO -> events");
-        return new Events(dto.id(), dto.name(), dto.description(),
-                dto.date(), dto.time(),
-                dto.places(), dto.availablePlaces(), dto.isAvailable());
+        return Events.builder()
+                .id(dto.id())
+                .title(dto.title())
+                .description(dto.description())
+                .date(dto.dateTime().toLocalDate())
+                .time(dto.dateTime().toLocalTime())
+                .places(dto.totalTickets())
+                .availablePlaces(dto.availableTickets())
+                .isAvailable(dto.isAvailable())
+                .build();
     }
 
 }

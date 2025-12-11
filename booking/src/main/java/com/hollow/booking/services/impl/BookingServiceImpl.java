@@ -2,12 +2,13 @@ package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.BookingDTO;
 import com.hollow.booking.dto.requests.RequestBooking;
+import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
 import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
-import com.hollow.booking.entity.Booking;
 import com.hollow.booking.exceptions.EventsNotFoundException;
+import com.hollow.booking.exceptions.ThereAreNotEnoughSeatsToReserve;
 import com.hollow.booking.exceptions.UserNotFoundException;
 import com.hollow.booking.mapper.BookingMapper;
 import com.hollow.booking.repository.BookingRepository;
@@ -21,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -65,14 +65,17 @@ public class BookingServiceImpl implements BookingService {
         log.info("Сохранение брони");
         User user = userRepository.findByUsername(username).orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
         Events events = eventsRepository.findById(requestBooking.eventId()).orElseThrow(() -> new EventsNotFoundException("Мероприятие не найдено."));
+        validateEvent(events, requestBooking.ticketCount());
+
         Booking booking = new Booking();
         booking.setUser(user);
         booking.setEvents(events);
-        booking.setBookingPlaces(requestBooking.bookingPlaces());
+        booking.setBookingPlaces(requestBooking.ticketCount());
         booking.setTimeCreate(LocalDateTime.now());
         booking.setConfirmationTime(LocalDateTime.now().plusDays(7));
         booking.setConfirmStatus(ConfirmStatus.WAIT_CONFIRM);
         bookingRepository.save(booking);
+
         return bookingMapper.toDTO(booking);
     }
 
@@ -96,6 +99,29 @@ public class BookingServiceImpl implements BookingService {
     @Transactional
     public void delete(int id) {
         log.info("Удаление брони с id {}", id);
-        bookingRepository.deleteById(id);
+        Booking booking = bookingRepository.findById(id).orElseThrow(() -> new BookingNotFoundException("Бронирование не найдено."));
+
+        int reservedSeats = booking.getBookingPlaces();
+        int eventsAvailablePlaces = booking.getEvents().getAvailablePlaces();
+
+        Events events = booking.getEvents();
+        events.setAvailablePlaces(eventsAvailablePlaces + reservedSeats);
+        if (events.getAvailablePlaces() > 0) {
+            events.setAvailable(true);
+        }
+        eventsRepository.save(events);
+
+        bookingRepository.delete(booking);
+    }
+
+    private void validateEvent(Events events, int tickets) {
+        if (tickets > events.getAvailablePlaces()) {
+            throw new ThereAreNotEnoughSeatsToReserve("Недостаточно свободных мест для записи на это мероприятие.");
+        }
+        events.setAvailablePlaces(events.getAvailablePlaces() - tickets);
+        if (events.getAvailablePlaces() == 0) {
+            events.setAvailable(false);
+        }
+        eventsRepository.save(events);
     }
 }

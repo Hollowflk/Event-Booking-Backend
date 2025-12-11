@@ -22,7 +22,6 @@ import java.io.IOException;
 @Slf4j
 public class TokenFilter extends OncePerRequestFilter {
 
-
     private final JwtService jwtService;
 
     private final CustomUserDetailService customUserDetailService;
@@ -31,7 +30,13 @@ public class TokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
             String jwt = parseJwt(request);
-            if (jwt != null && jwtService.validateJwtToken(jwt)) {
+
+            if (jwt == null || jwt.isBlank()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            if (jwtService.validateJwtToken(jwt)) {
                 final String username = jwtService.getUserFromToken(jwt);
                 final UserDetails userDetails = customUserDetailService.loadUserByUsername(username);
                 UsernamePasswordAuthenticationToken authenticationToken
@@ -52,9 +57,13 @@ public class TokenFilter extends OncePerRequestFilter {
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
         if (headerAuth != null && headerAuth.startsWith("Bearer ")) {
-            return headerAuth.substring(7);
+            String token = headerAuth.substring(7);
+
+            if (token.isBlank()) {
+                return null;
+            }
+            return token;
         }
         return null;
     }
-
 }

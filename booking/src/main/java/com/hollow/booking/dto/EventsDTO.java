@@ -1,15 +1,16 @@
 package com.hollow.booking.dto;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import lombok.Builder;
 
+import java.time.LocalDateTime;
+
+@Builder
 public record EventsDTO(
         int id,
-        String name,
+        String title,
         String description,
-        LocalDate date,
-        LocalTime time,
-        int places,
-        int availablePlaces,
+        LocalDateTime dateTime,
+        int totalTickets,
+        int availableTickets,
         boolean isAvailable) {
 }

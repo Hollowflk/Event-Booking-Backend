@@ -3,7 +3,6 @@ package com.hollow.booking.services.impl;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.RequestEvent;
 import com.hollow.booking.entity.Events;
-import com.hollow.booking.entity.User;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
@@ -12,10 +11,10 @@ import com.hollow.booking.services.EventsService;
 import com.hollow.booking.services.Notification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -36,11 +35,10 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<EventsDTO> findAll() {
+    public Page<EventsDTO> findAll(Pageable pageable) {
         log.info("Поиск всех событий");
-        return eventsRepository.findAll().stream()
-                .map(eventsMapper::toDTO)
-                .toList();
+        return eventsRepository.findAll(pageable)
+                .map(eventsMapper::toDTO);
     }
 
     @Override
@@ -48,7 +46,7 @@ public class EventsServiceImpl implements EventsService {
     public EventsDTO update(int eventId, RequestEvent updatedEvents) {
         log.info("Обновление события");
         Events events = eventsRepository.findById(eventId).orElseThrow(() -> new EventsNotFoundException("Мероприятие не найдено"));
-        events.setName(updatedEvents.name());
+        events.setTitle(updatedEvents.title());
         events.setDescription(updatedEvents.description());
         events.setDate(updatedEvents.date());
         events.setTime(updatedEvents.time());
@@ -69,7 +67,7 @@ public class EventsServiceImpl implements EventsService {
     public EventsDTO save(RequestEvent requestEvents) {
         log.info("Сохранение мероприятия");
         Events events = new Events();
-        events.setName(requestEvents.name());
+        events.setTitle(requestEvents.title());
         events.setDescription(requestEvents.description());
         events.setDate(requestEvents.date());
         events.setTime(requestEvents.time());
@@ -83,7 +81,7 @@ public class EventsServiceImpl implements EventsService {
                 .forEach(user -> notification.send(user.getUsername(),
                         "Новое мероприятие!",
                         String.format("%s%n%n%s%n%n Дата и время проведения: %s %s",
-                                events.getName(), events.getDescription(), events.getDate(), events.getTime())));
+                                events.getTitle(), events.getDescription(), events.getDate(), events.getTime())));
         return eventsMapper.toDTO(events);
     }
 }

@@ -6,12 +6,12 @@ import com.hollow.booking.services.impl.EventsServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,8 +22,8 @@ public class EventsController {
 
     @GetMapping("/events")
     @Operation(summary = "Получение всех мероприятий")
-    public ResponseEntity<List<EventsDTO>> getEvents() {
-        return ResponseEntity.status(HttpStatus.OK).body(eventsService.findAll());
+    public Page<EventsDTO> getEvents(Pageable pageable) {
+        return ResponseEntity.status(HttpStatus.OK).body(eventsService.findAll(pageable)).getBody();
     }
 
     @GetMapping("/events/{id}")
@@ -40,14 +40,14 @@ public class EventsController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/events/{id}")
+    @PutMapping("/admin/events/{id}")
     @Operation(summary = "Обновление мероприятия", description = "Может изменять только администратор")
     public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody RequestEvent req) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.update(id, req));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/events/{id}")
+    @DeleteMapping("/admin/events/{id}")
     @Operation(summary = "Удаление мероприятия", description = "Может удалить только администратор")
     public ResponseEntity<HttpStatus> deleteEvent(@PathVariable int id) {
         eventsService.delete(id);

@@ -1,6 +1,7 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.BookingDTO;
+import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.RequestBooking;
 import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
@@ -9,6 +10,7 @@ import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
 import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.mapper.BookingMapper;
+import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
@@ -36,17 +38,27 @@ class BookingServiceImplTest {
     private BookingServiceImpl bookingService;
     private User user;
     private Events events;
+    private EventsDTO eventsDTO;
     private UUID uuid;
 
     @BeforeEach
     void setUp() {
         uuid = UUID.randomUUID();
-        BookingMapper bookingMapper = new BookingMapper();
+        EventsMapper eventsMapper = new EventsMapper();
+        BookingMapper bookingMapper = new BookingMapper(eventsMapper);
         bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper);
-
-        user = new User(uuid, "user", "user", UsersRole.USER);
-        events = new Events(0, "name", "description",  LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
-                100, 87, true);
+        eventsDTO = EventsDTO.builder()
+                .id(0)
+                .title("name")
+                .description("description")
+                .dateTime(LocalDateTime.of(2012, 12, 12, 12, 12))
+                .totalTickets(100)
+                .availableTickets(84)
+                .isAvailable(true)
+                .build();
+        user = new User(uuid, "Test1@user.ru", "user", UsersRole.USER);
+        events = new Events(0, "name", "description", LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
+                100, 84, true);
 
     }
 
@@ -54,10 +66,10 @@ class BookingServiceImplTest {
     @DisplayName("Поиск всех броней")
     void findAllBooking() {
         List<BookingDTO> expected = List.of(
-                new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
-                        LocalDateTime.of(2025, 11, 18, 11, 11), ConfirmStatus.CONFIRM),
-                new BookingDTO(1, uuid, 0, 23, LocalDateTime.of(2025, 11, 15, 11, 11),
-                        LocalDateTime.of(2025, 11, 22, 11, 11), ConfirmStatus.CONFIRM));
+                new BookingDTO(0, uuid, eventsDTO, user.getUsername(), 3, ConfirmStatus.CONFIRM, LocalDateTime.of(2025, 11, 11, 11, 11),
+                        LocalDateTime.of(2025, 11, 18, 11, 11)),
+                new BookingDTO(1, uuid, eventsDTO, user.getUsername(), 23, ConfirmStatus.CONFIRM, LocalDateTime.of(2025, 11, 15, 11, 11),
+                        LocalDateTime.of(2025, 11, 22, 11, 11)));
 
         when(repository.findAll()).thenReturn(List.of(
                 new Booking(0, user, events, 3, LocalDateTime.of(2025, 11, 11, 11, 11),
@@ -73,12 +85,23 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Создание брони")
     void createBooking() {
-        BookingDTO expectedDTO = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.WAIT_CONFIRM);
+        EventsDTO expectedEventDto = EventsDTO.builder()
+                .id(0)
+                .title("name")
+                .description("description")
+                .dateTime(LocalDateTime.of(2012, 12, 12, 12, 12))
+                .totalTickets(100)
+                .availableTickets(81)
+                .isAvailable(true)
+                .build();
+
+        BookingDTO expectedDTO = new BookingDTO(0, uuid, expectedEventDto, "Test1@user.ru", 3, ConfirmStatus.WAIT_CONFIRM,
+                LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11));
 
         RequestBooking requestBooking = new RequestBooking(0, 3);
 
-        when(userRepository.findByUsername("user")).thenReturn(Optional.ofNullable(user));
+        when(userRepository.findByUsername("Test1@user.ru")).thenReturn(Optional.ofNullable(user));
         when(eventsRepository.findById(any())).thenReturn(Optional.ofNullable(events));
         when(repository.save(Mockito.any(Booking.class))).thenAnswer(invocationOnMock -> {
             Booking argument = invocationOnMock.getArgument(0);
@@ -87,7 +110,7 @@ class BookingServiceImplTest {
             return argument;
         });
 
-        assertThat(bookingService.save(requestBooking, "user")).isEqualTo(expectedDTO);
+        assertThat(bookingService.save(requestBooking, "Test1@user.ru")).isEqualTo(expectedDTO);
         verify(repository, times(1)).save(any(Booking.class));
     }
 
@@ -95,8 +118,8 @@ class BookingServiceImplTest {
     @DisplayName("Поиск брони по id")
     void findBookingByUsernameById() {
         int id = 0;
-        BookingDTO expected = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        BookingDTO expected = new BookingDTO(0, uuid, eventsDTO, "Test1@user.ru", 3, ConfirmStatus.CONFIRM, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11));
         Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
         when(repository.findById(id)).thenReturn(Optional.of(booking));
@@ -116,8 +139,8 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Обновление брони")
     void updateBooking() {
-        BookingDTO expected = new BookingDTO(0, uuid, 0, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
-                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        BookingDTO expected = new BookingDTO(0, uuid, eventsDTO, "Test1@user.ru", 3, ConfirmStatus.CONFIRM, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11));
         Booking booking = new Booking(0, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
                 LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
 
@@ -129,7 +152,10 @@ class BookingServiceImplTest {
     @Test
     @DisplayName("Удаление брони")
     void deleteBooking() {
+        Booking booking = new Booking(1, user, events, 3, LocalDateTime.of(2011, 11, 11, 11, 11),
+                LocalDateTime.of(2011, 11, 18, 11, 11), ConfirmStatus.CONFIRM);
+        when(repository.findById(1)).thenReturn(Optional.of(booking));
         bookingService.delete(1);
-        verify(repository).deleteById(1);
+        verify(repository).delete(booking);
     }
 }

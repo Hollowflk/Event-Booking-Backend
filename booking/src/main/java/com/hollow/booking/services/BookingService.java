@@ -4,6 +4,8 @@ package com.hollow.booking.services;
 import com.hollow.booking.dto.BookingDTO;
 import com.hollow.booking.dto.requests.RequestBooking;
 import com.hollow.booking.entity.Booking;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 

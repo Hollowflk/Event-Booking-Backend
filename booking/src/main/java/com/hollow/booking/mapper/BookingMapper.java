@@ -4,20 +4,30 @@ import com.hollow.booking.dto.BookingDTO;
 import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
-import com.hollow.booking.repository.EventsRepository;
-import com.hollow.booking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 @Slf4j
 public class BookingMapper {
+
+    private final EventsMapper eventsMapper;
     
     public BookingDTO toDTO(Booking booking) {
         log.info("Преобразование booking -> bookingDto");
-        return new BookingDTO(booking.getId(), booking.getUser().getId(), booking.getEvents().getId(),
-                booking.getBookingPlaces(), booking.getTimeCreate(), booking.getConfirmationTime(), booking.getConfirmStatus());
+        return BookingDTO.builder()
+                .id(booking.getId())
+                .userId(booking.getUser().getId())
+                .event(eventsMapper.toDTO(booking.getEvents()))
+                .customerEmail(booking.getUser().getUsername())
+                .ticketCount(booking.getBookingPlaces())
+                .confirm(booking.getConfirmStatus())
+                .createdAt(booking.getTimeCreate())
+                .expiryTime(booking.getConfirmationTime())
+                .build();
     }
 
     public Booking toEntity(BookingDTO dto) {
@@ -25,10 +35,16 @@ public class BookingMapper {
         User user = new User();
         user.setId(dto.userId());
 
-        Events events = new Events();
-        events.setId(dto.eventsId());
+        Events events = eventsMapper.toEntity(dto.event());
 
-        return new Booking(dto.id(), user, events,
-                dto.bookingPlaces(), dto.timeCreate(), dto.confirmationTime(), dto.confirmStatus());
+        return Booking.builder()
+                .id(dto.id())
+                .user(user)
+                .events(events)
+                .bookingPlaces(dto.ticketCount())
+                .timeCreate(dto.createdAt())
+                .confirmationTime(dto.expiryTime())
+                .confirmStatus(dto.confirm())
+                .build();
     }
 }

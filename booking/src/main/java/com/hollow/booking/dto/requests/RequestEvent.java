@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record RequestEvent(
-        String name,
+        String title,
         String description,
         LocalDate date,
         LocalTime time,
