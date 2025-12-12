@@ -28,9 +28,9 @@ public class NotificationMapper {
         return new NotificationSetting(
                 notificationSettingDTO.id(),
                 user,
-                notificationSettingDTO.notificationAboutNewEvent(),
-                notificationSettingDTO.remindAboutEvent(),
-                notificationSettingDTO.remindHour()
+                notificationSettingDTO.notifyNewEvents(),
+                notificationSettingDTO.notifyUpcoming(),
+                notificationSettingDTO.notifyBeforeHours()
 
         );
     }

@@ -5,9 +5,9 @@ import java.util.UUID;
 public record NotificationSettingDTO(
         UUID id,
         UUID userId,
-        boolean notificationAboutNewEvent,
-        boolean remindAboutEvent,
-        int remindHour
+        boolean notifyNewEvents,
+        boolean notifyUpcoming,
+        int notifyBeforeHours
 ) {
 
 }

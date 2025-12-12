@@ -1,5 +1,11 @@
 package com.hollow.booking.task;
 
+import com.hollow.booking.entity.Booking;
+import com.hollow.booking.entity.Events;
+import com.hollow.booking.entity.NotificationSetting;
+import com.hollow.booking.entity.User;
+import com.hollow.booking.enums.ConfirmStatus;
+import com.hollow.booking.enums.UsersRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,6 +15,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.quartz.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,25 +45,37 @@ class ScheduleServiceTest {
     @Test
     @DisplayName("Создание задачи")
     void doScheduler() throws SchedulerException {
+        UUID userId = UUID.randomUUID();
+        User user = new User(userId, "Test@user.ru", "password", UsersRole.USER);
+        NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
+        user.setSetting(setting);
+        Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, 10, true);
+        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), ConfirmStatus.WAIT_CONFIRM);
         when(scheduler.checkExists(any(TriggerKey.class))).thenReturn(false);
-        scheduleService.doScheduler("123", "abc", 2);
+        scheduleService.doScheduler(user, booking);
         verify(scheduler).scheduleJob(jobDetailArgumentCaptor.capture(), triggerArgumentCaptor.capture());
 
         JobDetail jobDetail = jobDetailArgumentCaptor.getValue();
-        assertEquals("job_123", jobDetail.getKey().getName());
+        assertEquals("job_" + userId, jobDetail.getKey().getName());
         assertEquals("notificationGroup", jobDetail.getKey().getGroup());
-        assertEquals("abc", jobDetail.getJobDataMap().getString("to"));
+        assertEquals("Test@user.ru", jobDetail.getJobDataMap().getString("to"));
 
         Trigger trigger = triggerArgumentCaptor.getValue();
-        assertEquals("trigger_123", trigger.getKey().getName());
+        assertEquals("trigger_" + userId, trigger.getKey().getName());
     }
 
     @Test
     @DisplayName("Пересоздание задачи")
     void rescheduleJob() throws SchedulerException {
-        TriggerKey triggerKey = TriggerKey.triggerKey("trigger_123", "notificationGroup");
+        UUID userId = UUID.randomUUID();
+        User user = new User(userId, "Test@user.ru", "password", UsersRole.USER);
+        NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
+        user.setSetting(setting);
+        Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, 10, true);
+        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), ConfirmStatus.WAIT_CONFIRM);
+        TriggerKey triggerKey = TriggerKey.triggerKey("trigger_" + userId, "notificationGroup");
         when(scheduler.checkExists(triggerKey)).thenReturn(true);
-        scheduleService.doScheduler("123", "abc", 2);
+        scheduleService.doScheduler(user, booking);
         verify(scheduler).rescheduleJob(eq(triggerKey), any());
     }
 

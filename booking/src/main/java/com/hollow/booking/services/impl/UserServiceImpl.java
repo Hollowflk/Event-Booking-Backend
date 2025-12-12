@@ -38,7 +38,14 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public UserDTO findById(UUID id) {
         log.info("Поиск пользователя по id {}", id);
-        return userMapper.toDto(userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Пользователь не найден")));
+        return userMapper.toDto(userRepository.findById(id).orElseThrow(() ->
+                new UserNotFoundException("Пользователь не найден")));
+    }
+
+    @Override
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username).orElseThrow(() ->
+                new UserNotFoundException("Пользователь не найден"));
     }
 
     @Override
@@ -85,14 +92,14 @@ public class UserServiceImpl implements UserService {
         log.info("Обновление настроек пользователя");
         User user = findUser(username);
         NotificationSetting setting = user.getSetting();
-        setting.setNotificationAboutNewEvent(request.notificationAboutNewEvent());
-        setting.setRemindAboutEvent(request.remindAboutEvent());
-        if (request.remindAboutEvent()) {
-            scheduleService.doScheduler(user.getId().toString(), user.getUsername(), request.remindHour());
+        setting.setNotificationAboutNewEvent(request.notifyNewEvents());
+        setting.setRemindAboutEvent(request.notifyUpcoming());
+        setting.setRemindHour(request.notifyBeforeHours());
+        if (request.notifyUpcoming()) {
+            scheduleService.doSchedulerAll(user);
         } else {
             scheduleService.canselNotification(user.getId().toString());
         }
-        setting.setRemindHour(request.remindHour());
         user.setSetting(setting);
         userRepository.save(user);
         return notificationMapper.toDto(setting);
@@ -105,6 +112,7 @@ public class UserServiceImpl implements UserService {
         user.getSetting().setNotificationAboutNewEvent(false);
         user.getSetting().setRemindAboutEvent(false);
         user.getSetting().setRemindHour(0);
+        scheduleService.canselNotification(user.getId().toString());
         userRepository.save(user);
     }
 

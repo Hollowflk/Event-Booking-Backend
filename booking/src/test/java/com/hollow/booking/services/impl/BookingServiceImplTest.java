@@ -3,6 +3,7 @@ package com.hollow.booking.services.impl;
 import com.hollow.booking.dto.BookingDTO;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.RequestBooking;
+import com.hollow.booking.entity.NotificationSetting;
 import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
 import com.hollow.booking.entity.Booking;
@@ -14,6 +15,7 @@ import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
+import com.hollow.booking.task.ScheduleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,7 @@ class BookingServiceImplTest {
     private final BookingRepository repository = Mockito.mock(BookingRepository.class);
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
     private final EventsRepository eventsRepository = Mockito.mock(EventsRepository.class);
+    private final ScheduleService scheduleService = Mockito.mock(ScheduleService.class);
     private BookingServiceImpl bookingService;
     private User user;
     private Events events;
@@ -46,7 +49,8 @@ class BookingServiceImplTest {
         uuid = UUID.randomUUID();
         EventsMapper eventsMapper = new EventsMapper();
         BookingMapper bookingMapper = new BookingMapper(eventsMapper);
-        bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper);
+        bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper, scheduleService);
+        NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         eventsDTO = EventsDTO.builder()
                 .id(0)
                 .title("name")
@@ -57,6 +61,7 @@ class BookingServiceImplTest {
                 .isAvailable(true)
                 .build();
         user = new User(uuid, "Test1@user.ru", "user", UsersRole.USER);
+        user.setSetting(setting);
         events = new Events(0, "name", "description", LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
                 100, 84, true);
 

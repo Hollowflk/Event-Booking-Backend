@@ -15,6 +15,7 @@ import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
 import com.hollow.booking.services.BookingService;
+import com.hollow.booking.task.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class BookingServiceImpl implements BookingService {
     private final UserRepository userRepository;
     private final EventsRepository eventsRepository;
     private final BookingMapper bookingMapper;
+    private final ScheduleService scheduleService;
 
     @Override
     @Transactional(readOnly = true)
@@ -75,6 +77,9 @@ public class BookingServiceImpl implements BookingService {
         booking.setConfirmationTime(LocalDateTime.now().plusDays(7));
         booking.setConfirmStatus(ConfirmStatus.WAIT_CONFIRM);
         bookingRepository.save(booking);
+        if (user.getSetting().isRemindAboutEvent()) {
+            scheduleService.doScheduler(user, booking);
+        }
 
         return bookingMapper.toDTO(booking);
     }

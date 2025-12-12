@@ -19,14 +19,14 @@ public class NotificationController {
 
     private final UserServiceImpl userService;
 
-    @GetMapping("/api/v1/user/notifications")
+    @GetMapping("/user/notifications")
     @Operation(summary = "Получить настройки")
     public ResponseEntity<NotificationSettingDTO> getNotificationSetting(
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.OK).body(userService.getSetting(userDetails.getUsername()));
     }
 
-    @PutMapping("/api/v1/user/notifications")
+    @PutMapping("/user/notifications")
     @Operation(summary = "Обновляет настройки пользователя")
     public ResponseEntity<NotificationSettingDTO> updateNotificationSetting(
             @RequestBody RequestUpdateNotificationSetting request,
@@ -34,7 +34,7 @@ public class NotificationController {
         return ResponseEntity.status(HttpStatus.OK).body(userService.updateSetting(userDetails.getUsername(), request));
     }
 
-    @DeleteMapping("/api/v1/user/notifications")
+    @DeleteMapping("/user/notifications")
     @Operation(summary = "Сброс настроек")
     public ResponseEntity<Void> resetSetting(@AuthenticationPrincipal UserDetails userDetails) {
         userService.resetSetting(userDetails.getUsername());
