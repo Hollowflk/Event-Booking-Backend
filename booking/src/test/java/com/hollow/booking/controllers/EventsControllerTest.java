@@ -1,9 +1,9 @@
 package com.hollow.booking.controllers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.requests.RequestEvent;
+import com.hollow.booking.dto.requests.EventCreateRequest;
+import com.hollow.booking.dto.requests.EventUpdateRequest;
 import com.hollow.booking.services.CustomUserDetailService;
 import com.hollow.booking.services.JwtService;
 import com.hollow.booking.services.impl.EventsServiceImpl;
@@ -20,9 +20,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
@@ -89,40 +87,39 @@ class EventsControllerTest {
     @Test
     @DisplayName("Создание мероприятия")
     void createEvent() throws Exception {
-        RequestEvent requestEvent = new RequestEvent("name", "des", LocalDate.of(2022, 12, 12),
-                LocalTime.of(12, 12), 100);
+        EventCreateRequest eventCreateRequest = new EventCreateRequest("name", "des",LocalDateTime.of(2022, 12, 12, 12, 12) , 100);
 
         EventsDTO dto = new EventsDTO(1, "name", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
                 100, 100, true);
 
-        when(eventsService.save(requestEvent)).thenReturn(dto);
+        when(eventsService.save(eventCreateRequest)).thenReturn(dto);
 
         mockMvc.perform(post("/admin/events")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(requestEvent)))
+                        .content(objectMapper.writeValueAsString(eventCreateRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("name"));
-        verify(eventsService, times(1)).save(any(RequestEvent.class));
+        verify(eventsService, times(1)).save(any(EventCreateRequest.class));
     }
 
     @Test
+    @DisplayName("Обновление мероприятия")
     void updateEvent() throws Exception {
         int eventId = 1;
-        RequestEvent requestEvent = new RequestEvent("update", "des", LocalDate.of(2022, 12, 12),
-                LocalTime.of(12, 12), 100);
+        EventUpdateRequest eventUpdateRequest = new EventUpdateRequest("update", "des", OffsetDateTime.of(LocalDateTime.of(2022, 12, 12, 12, 12), ZoneOffset.ofHours(3)), 100);
 
         EventsDTO dto = new EventsDTO(1, "update", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
                 100, 100, true);
 
-        when(eventsService.update(eventId, requestEvent)).thenReturn(dto);
+        when(eventsService.update(anyInt(), any(EventUpdateRequest.class))).thenReturn(dto);
 
         mockMvc.perform(put("/admin/events/{id}", eventId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(requestEvent)))
+                .content(objectMapper.writeValueAsString(eventUpdateRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("update"));
 
-        verify(eventsService, times(1)).update(anyInt(), any(RequestEvent.class));
+        verify(eventsService, times(1)).update(anyInt(), any(EventUpdateRequest.class));
     }
 
     @Test

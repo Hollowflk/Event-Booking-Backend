@@ -6,6 +6,8 @@ import com.hollow.booking.services.impl.BookingServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,8 +48,10 @@ public class BookingController {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/bookings")
     @Operation(summary = "Получение всех броней.", description = "Только для администратора.")
-    public ResponseEntity<List<BookingDTO>> getAllBooking() {
-        return ResponseEntity.status(HttpStatus.OK).body(bookingService.findAll());
+    public Page<BookingDTO> getAllBooking(Pageable pageable,
+                                          @RequestParam(value = "eventId", required = false) Integer eventId,
+                                          @RequestParam(value = "unconfirmedOnly", required = false, defaultValue = "false") boolean unconfirmedOnly) {
+        return ResponseEntity.status(HttpStatus.OK).body(bookingService.findAll(pageable, eventId, unconfirmedOnly)).getBody();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

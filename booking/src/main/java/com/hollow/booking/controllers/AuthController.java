@@ -3,6 +3,7 @@ package com.hollow.booking.controllers;
 import com.hollow.booking.dto.AuthResponse;
 import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.dto.requests.UserLoginRequest;
+import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.services.JwtService;
 import com.hollow.booking.services.impl.UserServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,12 +15,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -41,10 +45,10 @@ public class AuthController {
                         request.password()
                 )
         );
-
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String jwtToken = jwtService.generateToken(userDetails.getUsername());
-        return new AuthResponse(jwtToken);
+        String userRole = userService.getUserRole(authentication);
+        return new AuthResponse(jwtToken, userRole);
     }
 
     @PostMapping("/register")

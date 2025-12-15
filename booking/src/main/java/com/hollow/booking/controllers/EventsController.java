@@ -1,7 +1,8 @@
 package com.hollow.booking.controllers;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.requests.RequestEvent;
+import com.hollow.booking.dto.requests.EventCreateRequest;
+import com.hollow.booking.dto.requests.EventUpdateRequest;
 import com.hollow.booking.services.impl.EventsServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,14 +36,14 @@ public class EventsController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/events")
     @Operation(summary = "Создает мероприятия", description = "Может создать только администратор")
-    public ResponseEntity<EventsDTO> createEvent(@RequestBody RequestEvent request) {
+    public ResponseEntity<EventsDTO> createEvent(@RequestBody EventCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventsService.save(request));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/events/{id}")
     @Operation(summary = "Обновление мероприятия", description = "Может изменять только администратор")
-    public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody RequestEvent req) {
+    public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody EventUpdateRequest req) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.update(id, req));
     }
 

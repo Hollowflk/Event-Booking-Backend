@@ -1,6 +1,5 @@
 package com.hollow.booking.entity;
 
-import com.hollow.booking.enums.ConfirmStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -38,7 +37,6 @@ public class Booking {
     @Column(name = "confirmation_time")
     private LocalDateTime confirmationTime;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "confirm_status")
-    private ConfirmStatus confirmStatus;
+    private boolean confirmStatus;
 }

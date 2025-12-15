@@ -4,7 +4,6 @@ import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.NotificationSetting;
 import com.hollow.booking.entity.User;
-import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.enums.UsersRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,8 +48,8 @@ class ScheduleServiceTest {
         User user = new User(userId, "Test@user.ru", "password", UsersRole.USER);
         NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         user.setSetting(setting);
-        Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, 10, true);
-        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), ConfirmStatus.WAIT_CONFIRM);
+        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, 10, true);
+        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), false);
         when(scheduler.checkExists(any(TriggerKey.class))).thenReturn(false);
         scheduleService.doScheduler(user, booking);
         verify(scheduler).scheduleJob(jobDetailArgumentCaptor.capture(), triggerArgumentCaptor.capture());
@@ -72,7 +71,7 @@ class ScheduleServiceTest {
         NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         user.setSetting(setting);
         Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, 10, true);
-        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), ConfirmStatus.WAIT_CONFIRM);
+        Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), false);
         TriggerKey triggerKey = TriggerKey.triggerKey("trigger_" + userId, "notificationGroup");
         when(scheduler.checkExists(triggerKey)).thenReturn(true);
         scheduleService.doScheduler(user, booking);

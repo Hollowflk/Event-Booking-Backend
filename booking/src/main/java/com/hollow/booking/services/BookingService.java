@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface BookingService {
 
-    List<BookingDTO> findAll();
+    Page<BookingDTO> findAll(Pageable pageable, Integer eventId, boolean unconfirmedOnly);
     BookingDTO findById(int id);
     List<BookingDTO> findBookingByUsername(String username);
     BookingDTO save(RequestBooking request, String username);

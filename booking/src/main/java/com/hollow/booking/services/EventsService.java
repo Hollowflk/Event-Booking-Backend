@@ -1,12 +1,10 @@
 package com.hollow.booking.services;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.requests.RequestEvent;
-import com.hollow.booking.entity.Events;
+import com.hollow.booking.dto.requests.EventCreateRequest;
+import com.hollow.booking.dto.requests.EventUpdateRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
-import java.util.List;
 
 public interface EventsService {
 
@@ -14,9 +12,9 @@ public interface EventsService {
 
     Page<EventsDTO> findAll(Pageable pageable);
 
-    EventsDTO update(int eventId, RequestEvent updatedEvents);
+    EventsDTO update(int eventId, EventUpdateRequest updatedEvents);
 
     void delete(int id);
 
-    EventsDTO save(RequestEvent requestEvents);
+    EventsDTO save(EventCreateRequest eventsCreateRequest);
 }

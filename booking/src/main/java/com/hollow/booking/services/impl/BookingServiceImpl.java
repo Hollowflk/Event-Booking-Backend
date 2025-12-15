@@ -5,7 +5,6 @@ import com.hollow.booking.dto.requests.RequestBooking;
 import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
-import com.hollow.booking.enums.ConfirmStatus;
 import com.hollow.booking.exceptions.BookingNotFoundException;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.exceptions.ThereAreNotEnoughSeatsToReserve;
@@ -18,6 +17,10 @@ import com.hollow.booking.services.BookingService;
 import com.hollow.booking.task.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,11 +40,20 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BookingDTO> findAll() {
+    public Page<BookingDTO> findAll(Pageable pageable, Integer eventId, boolean unconfirmedOnly) {
         log.info("Поиск всех броней");
-        return bookingRepository.findAll().stream()
-                .map(bookingMapper::toDTO)
-                .toList();
+        log.info("EventId: {}", eventId);
+        Page<Booking> page;
+        if (!unconfirmedOnly) {
+            page = (eventId == null)
+                    ? bookingRepository.findAll(pageable)
+                    : bookingRepository.findAllByEvents_Id(eventId, pageable);
+        } else {
+            page = (eventId == null)
+                    ? bookingRepository.findAllByConfirmStatusFalse(pageable)
+                    : bookingRepository.findAllByEvents_IdAndConfirmStatusFalse(eventId, pageable);
+        }
+        return page.map(bookingMapper::toDTO);
     }
 
     @Override
@@ -75,7 +87,7 @@ public class BookingServiceImpl implements BookingService {
         booking.setBookingPlaces(requestBooking.ticketCount());
         booking.setTimeCreate(LocalDateTime.now());
         booking.setConfirmationTime(LocalDateTime.now().plusDays(7));
-        booking.setConfirmStatus(ConfirmStatus.WAIT_CONFIRM);
+        booking.setConfirmStatus(false);
         bookingRepository.save(booking);
         if (user.getSetting().isRemindAboutEvent()) {
             scheduleService.doScheduler(user, booking);
@@ -96,7 +108,7 @@ public class BookingServiceImpl implements BookingService {
     public void confirm(int id) {
         log.info("Подтверждение брони {}", id);
         Booking booking = bookingRepository.findById(id).orElseThrow(() -> new BookingNotFoundException("Бронирование не найдено."));
-        booking.setConfirmStatus(ConfirmStatus.CONFIRM);
+        booking.setConfirmStatus(true);
         bookingRepository.save(booking);
     }
 

@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.quartz.*;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -46,9 +46,16 @@ public class ScheduleService {
         int remindHour = user.getSetting().getRemindHour();
         Events events = booking.getEvents();
         log.info("Начинается выполняться doScheduler");
-        LocalTime rememberTime = events.getTime().minusHours(remindHour);
+        LocalDateTime dateTime = LocalDateTime.of(events.getDate(), events.getTime());
+        LocalDateTime rememberTime = dateTime.minusHours(remindHour);
         log.info("Время напоминания: {}", rememberTime);
-        String cronExpression = String.format("0 %d %d * * ?", rememberTime.getMinute(), rememberTime.getHour());
+        String cronExpression = String.format("0 %d %d %d %d ? %d",
+                rememberTime.getMinute(),
+                rememberTime.getHour(),
+                rememberTime.getDayOfMonth(),
+                rememberTime.getMonth().getValue(),
+                rememberTime.getYear());
+        log.info("CronExpression: {}", cronExpression);
         TriggerKey triggerKey = TriggerKey.triggerKey(TRIGGER_NAME + user.getId(), NOTIFICATION_GROUP);
         try {
             if (scheduler.checkExists(triggerKey)) {

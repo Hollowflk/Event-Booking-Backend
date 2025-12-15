@@ -1,6 +1,5 @@
 package com.hollow.booking.dto;
 
-import com.hollow.booking.enums.ConfirmStatus;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
@@ -13,7 +12,7 @@ public record BookingDTO(
         EventsDTO event,
         String customerEmail,
         int ticketCount,
-        ConfirmStatus confirm,
+        boolean confirmed,
         LocalDateTime createdAt,
         LocalDateTime expiryTime) {
 }

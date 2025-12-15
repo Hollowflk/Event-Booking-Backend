@@ -1,7 +1,8 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.requests.RequestEvent;
+import com.hollow.booking.dto.requests.EventCreateRequest;
+import com.hollow.booking.dto.requests.EventUpdateRequest;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.EventsRepository;
@@ -14,9 +15,7 @@ import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.util.List;
 import java.util.Optional;
 
@@ -76,14 +75,21 @@ class EventsServiceImplTest {
     @DisplayName("Обновление события")
     void update() {
         int id = 0;
-        RequestEvent request = new RequestEvent("updated", "description",
-                LocalDate.of(2022, 11, 22), LocalTime.of(12, 12), 50);
+        EventUpdateRequest request = new EventUpdateRequest("updated", "description",
+                OffsetDateTime.of(LocalDateTime.of(2025, 12, 15, 14, 0), ZoneOffset.ofHours(3)), 50);
 
-        EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
+        System.out.println(request.dateTime());
+
+        EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDateTime.of(2025, 12, 15, 14, 0),
                 50, 50, true);
 
         Events updatedEvent = events;
-        updatedEvent.setTitle("updated");
+        updatedEvent.setTitle(request.title());
+        updatedEvent.setDate(request.dateTime().toLocalDate());
+        updatedEvent.setTime(request.dateTime().toLocalTime());
+        System.out.println(updatedEvent.getDate());
+        System.out.println(updatedEvent.getTime());
+
         when(repository.findById(id)).thenReturn(Optional.of(updatedEvent));
         assertThat(eventsService.update(id, request)).isEqualTo(expected);
         verify(repository, times(1)).save(updatedEvent);
@@ -100,8 +106,8 @@ class EventsServiceImplTest {
     @Test
     @DisplayName("Сохранение события")
     void save() {
-        RequestEvent request = new RequestEvent("name", "description",
-                LocalDate.of(2022, 11, 22), LocalTime.of(12, 12), 50);
+        EventCreateRequest request = new EventCreateRequest("name", "description",
+               LocalDateTime.of(2022, 11, 22, 12, 12), 50);
         when(repository.save(any(Events.class))).thenAnswer(invocationOnMock -> {
             Events argument = invocationOnMock.getArgument(0);
             argument.setId(0);

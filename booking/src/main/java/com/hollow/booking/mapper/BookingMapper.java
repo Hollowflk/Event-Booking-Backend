@@ -6,7 +6,6 @@ import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,7 +23,7 @@ public class BookingMapper {
                 .event(eventsMapper.toDTO(booking.getEvents()))
                 .customerEmail(booking.getUser().getUsername())
                 .ticketCount(booking.getBookingPlaces())
-                .confirm(booking.getConfirmStatus())
+                .confirmed(booking.isConfirmStatus())
                 .createdAt(booking.getTimeCreate())
                 .expiryTime(booking.getConfirmationTime())
                 .build();
@@ -44,7 +43,7 @@ public class BookingMapper {
                 .bookingPlaces(dto.ticketCount())
                 .timeCreate(dto.createdAt())
                 .confirmationTime(dto.expiryTime())
-                .confirmStatus(dto.confirm())
+                .confirmStatus(dto.confirmed())
                 .build();
     }
 }

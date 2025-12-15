@@ -1,7 +1,8 @@
 package com.hollow.booking.services.impl;
 
 import com.hollow.booking.dto.EventsDTO;
-import com.hollow.booking.dto.requests.RequestEvent;
+import com.hollow.booking.dto.requests.EventCreateRequest;
+import com.hollow.booking.dto.requests.EventUpdateRequest;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.mapper.EventsMapper;
@@ -15,6 +16,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
@@ -43,14 +46,15 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public EventsDTO update(int eventId, RequestEvent updatedEvents) {
+    public EventsDTO update(int eventId, EventUpdateRequest updatedEvents) {
         log.info("Обновление события");
         Events events = eventsRepository.findById(eventId).orElseThrow(() -> new EventsNotFoundException("Мероприятие не найдено"));
         events.setTitle(updatedEvents.title());
         events.setDescription(updatedEvents.description());
-        events.setDate(updatedEvents.date());
-        events.setTime(updatedEvents.time());
-        events.setPlaces(updatedEvents.places());
+        events.setDate(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalDate());
+        events.setTime(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalTime());
+        events.setPlaces(updatedEvents.totalTickets());
+        events.setAvailablePlaces(updatedEvents.totalTickets());
         eventsRepository.save(events);
         return eventsMapper.toDTO(events);
     }
@@ -64,15 +68,15 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public EventsDTO save(RequestEvent requestEvents) {
+    public EventsDTO save(EventCreateRequest eventsCreateRequest) {
         log.info("Сохранение мероприятия");
         Events events = new Events();
-        events.setTitle(requestEvents.title());
-        events.setDescription(requestEvents.description());
-        events.setDate(requestEvents.date());
-        events.setTime(requestEvents.time());
-        events.setPlaces(requestEvents.places());
-        events.setAvailablePlaces(requestEvents.places());
+        events.setTitle(eventsCreateRequest.title());
+        events.setDescription(eventsCreateRequest.description());
+        events.setDate(eventsCreateRequest.dateTime().toLocalDate());
+        events.setTime(eventsCreateRequest.dateTime().toLocalTime());
+        events.setPlaces(eventsCreateRequest.totalTickets());
+        events.setAvailablePlaces(eventsCreateRequest.totalTickets());
         events.setAvailable(true);
         eventsRepository.save(events);
         userRepository.findAll()
