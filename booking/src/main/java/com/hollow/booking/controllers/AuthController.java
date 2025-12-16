@@ -3,11 +3,11 @@ package com.hollow.booking.controllers;
 import com.hollow.booking.dto.AuthResponse;
 import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.dto.requests.UserLoginRequest;
-import com.hollow.booking.enums.UsersRole;
 import com.hollow.booking.services.JwtService;
 import com.hollow.booking.services.impl.UserServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,15 +15,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -38,7 +35,7 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Авторизация пользователя")
-    public AuthResponse authenticateUser(@RequestBody UserLoginRequest request) {
+    public AuthResponse authenticateUser(@RequestBody @Validated UserLoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.email(),
@@ -53,7 +50,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Регистрация пользователя.")
-    public ResponseEntity<?> register(@RequestBody RegisterUserRequest request) {
+    public ResponseEntity<?> register(@RequestBody @Validated RegisterUserRequest request) {
         userService.save(request);
         return ResponseEntity.status(HttpStatus.OK).build();
     }

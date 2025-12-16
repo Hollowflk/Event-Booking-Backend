@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +33,7 @@ public class BookingController {
 
     @PostMapping("/bookings")
     @Operation(summary = "Создание бронирования")
-    public ResponseEntity<BookingDTO> create(@RequestBody RequestBooking request,
+    public ResponseEntity<BookingDTO> create(@RequestBody @Validated RequestBooking request,
                                              @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.save(request, userDetails.getUsername()));
     }

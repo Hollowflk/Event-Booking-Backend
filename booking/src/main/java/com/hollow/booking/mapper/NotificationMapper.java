@@ -31,7 +31,6 @@ public class NotificationMapper {
                 notificationSettingDTO.notifyNewEvents(),
                 notificationSettingDTO.notifyUpcoming(),
                 notificationSettingDTO.notifyBeforeHours()
-
         );
     }
 }

@@ -3,6 +3,7 @@ package com.hollow.booking.task;
 import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.entity.User;
+import com.hollow.booking.exceptions.SchedulerServiceException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
@@ -70,7 +71,7 @@ public class ScheduleService {
                 );
             }
         } catch (SchedulerException e) {
-            throw new RuntimeException(e);
+            throw new SchedulerServiceException("Не удалось создать задачу.");
         }
     }
 
@@ -89,7 +90,7 @@ public class ScheduleService {
                 scheduler.deleteJob(new JobKey(JOB_NAME + userId, NOTIFICATION_GROUP));
             }
         } catch (SchedulerException e) {
-            throw new RuntimeException(e);
+            throw new SchedulerServiceException("Не удалось отключить уведомление.");
         }
     }
 

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,14 +37,14 @@ public class EventsController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/events")
     @Operation(summary = "Создает мероприятия", description = "Может создать только администратор")
-    public ResponseEntity<EventsDTO> createEvent(@RequestBody EventCreateRequest request) {
+    public ResponseEntity<EventsDTO> createEvent(@RequestBody @Validated EventCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventsService.save(request));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/events/{id}")
     @Operation(summary = "Обновление мероприятия", description = "Может изменять только администратор")
-    public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody EventUpdateRequest req) {
+    public ResponseEntity<EventsDTO> updateEvent(@PathVariable int id, @RequestBody @Validated EventUpdateRequest req) {
         return ResponseEntity.status(HttpStatus.OK).body(eventsService.update(id, req));
     }
 

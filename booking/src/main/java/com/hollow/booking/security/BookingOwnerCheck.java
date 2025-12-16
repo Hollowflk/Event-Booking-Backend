@@ -2,6 +2,7 @@ package com.hollow.booking.security;
 
 import com.hollow.booking.entity.Booking;
 import com.hollow.booking.exceptions.BookingNotFoundException;
+import com.hollow.booking.exceptions.UserIsNotOwnerBookingException;
 import com.hollow.booking.exceptions.UserNotFoundException;
 import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.UserRepository;
@@ -30,6 +31,9 @@ public class BookingOwnerCheck {
                 .orElseThrow(() -> new BookingNotFoundException("Бронь не найдена."));
 
         boolean result = booking.getUser().getId().equals(userId);
+        if (!result) {
+            throw new UserIsNotOwnerBookingException("Пользователь не является владельцем бронирования.");
+        }
         log.info("Проверка владельца брони: {}", result);
         return result;
     }

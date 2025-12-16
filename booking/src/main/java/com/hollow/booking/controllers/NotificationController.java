@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,7 +30,7 @@ public class NotificationController {
     @PutMapping("/user/notifications")
     @Operation(summary = "Обновляет настройки пользователя")
     public ResponseEntity<NotificationSettingDTO> updateNotificationSetting(
-            @RequestBody RequestUpdateNotificationSetting request,
+            @RequestBody @Validated RequestUpdateNotificationSetting request,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.status(HttpStatus.OK).body(userService.updateSetting(userDetails.getUsername(), request));
     }
