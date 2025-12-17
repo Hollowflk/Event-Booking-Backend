@@ -1,6 +1,6 @@
 package com.hollow.booking.controllers;
 
-import com.hollow.booking.dto.ErrorResponse;
+import com.hollow.booking.dto.response.ErrorResponse;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.EventCreateRequest;
 import com.hollow.booking.dto.requests.EventUpdateRequest;

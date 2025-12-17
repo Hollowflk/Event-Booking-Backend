@@ -3,9 +3,11 @@ package com.hollow.booking.services.impl;
 import com.hollow.booking.dto.EventsDTO;
 import com.hollow.booking.dto.requests.EventCreateRequest;
 import com.hollow.booking.dto.requests.EventUpdateRequest;
+import com.hollow.booking.entity.Booking;
 import com.hollow.booking.entity.Events;
 import com.hollow.booking.exceptions.EventsNotFoundException;
 import com.hollow.booking.mapper.EventsMapper;
+import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
 import com.hollow.booking.services.EventsService;
@@ -28,6 +30,7 @@ public class EventsServiceImpl implements EventsService {
     private final EventsMapper eventsMapper;
     private final UserRepository userRepository;
     private final Notification notification;
+    private final BookingRepository bookingRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -54,7 +57,12 @@ public class EventsServiceImpl implements EventsService {
         events.setDate(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalDate());
         events.setTime(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalTime());
         events.setPlaces(updatedEvents.totalTickets());
-        events.setAvailablePlaces(updatedEvents.totalTickets());
+
+        int bookingCount = bookingRepository.findAllByEvents_Id(eventId)
+                .stream().mapToInt(Booking::getBookingPlaces)
+                .sum();
+
+        events.setAvailablePlaces(updatedEvents.totalTickets() - bookingCount);
         eventsRepository.save(events);
         return eventsMapper.toDTO(events);
     }

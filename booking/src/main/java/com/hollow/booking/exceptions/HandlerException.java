@@ -1,6 +1,6 @@
 package com.hollow.booking.exceptions;
 
-import com.hollow.booking.dto.ErrorResponse;
+import com.hollow.booking.dto.response.ErrorResponse;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

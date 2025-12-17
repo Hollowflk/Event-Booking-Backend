@@ -1,7 +1,7 @@
 package com.hollow.booking.entryPoints;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hollow.booking.dto.ErrorResponse;
+import com.hollow.booking.dto.response.ErrorResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,7 +11,6 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.Map;
 
 @Component
 @RequiredArgsConstructor

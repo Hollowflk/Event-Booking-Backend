@@ -1,7 +1,7 @@
 package com.hollow.booking.controllers;
 
-import com.hollow.booking.dto.AuthResponse;
-import com.hollow.booking.dto.ErrorResponse;
+import com.hollow.booking.dto.response.AuthResponse;
+import com.hollow.booking.dto.response.ErrorResponse;
 import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.dto.requests.UserLoginRequest;
 import com.hollow.booking.services.JwtService;
@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

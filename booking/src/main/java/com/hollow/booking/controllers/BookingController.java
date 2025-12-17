@@ -1,7 +1,7 @@
 package com.hollow.booking.controllers;
 
 import com.hollow.booking.dto.BookingDTO;
-import com.hollow.booking.dto.ErrorResponse;
+import com.hollow.booking.dto.response.ErrorResponse;
 import com.hollow.booking.dto.requests.RequestBooking;
 import com.hollow.booking.services.impl.BookingServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
