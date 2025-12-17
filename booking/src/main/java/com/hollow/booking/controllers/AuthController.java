@@ -1,13 +1,18 @@
 package com.hollow.booking.controllers;
 
 import com.hollow.booking.dto.AuthResponse;
+import com.hollow.booking.dto.ErrorResponse;
 import com.hollow.booking.dto.requests.RegisterUserRequest;
 import com.hollow.booking.dto.requests.UserLoginRequest;
 import com.hollow.booking.services.JwtService;
 import com.hollow.booking.services.impl.UserServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -33,9 +38,17 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
+    @ApiResponse(responseCode = "200",
+            description = "Вход выполнен",
+            content = @Content(schema = @Schema(implementation = AuthResponse.class)))
+    @ApiResponse(responseCode = "401",
+            description = "Вы не авторизованны",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @PostMapping("/login")
-    @Operation(summary = "Авторизация пользователя")
-    public AuthResponse authenticateUser(@RequestBody @Validated UserLoginRequest request) {
+    @Operation(summary = "Авторизация пользователя", description = "В ответе находится jwt токен и роль пользователя")
+    public AuthResponse authenticateUser(
+            @Parameter(description = "Тело запроса на вход.", required = true)
+            @RequestBody @Validated UserLoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.email(),
@@ -48,9 +61,15 @@ public class AuthController {
         return new AuthResponse(jwtToken, userRole);
     }
 
+    @ApiResponse(responseCode = "200", description = "Регистрация выполнена.")
+    @ApiResponse(responseCode = "400",
+            description = "Не удалось зарегистрироваться",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @PostMapping("/register")
     @Operation(summary = "Регистрация пользователя.")
-    public ResponseEntity<?> register(@RequestBody @Validated RegisterUserRequest request) {
+    public ResponseEntity<HttpStatus> register(
+            @Parameter(description = "Тело запроса на регистрацию.")
+            @RequestBody @Validated RegisterUserRequest request) {
         userService.save(request);
         return ResponseEntity.status(HttpStatus.OK).build();
     }

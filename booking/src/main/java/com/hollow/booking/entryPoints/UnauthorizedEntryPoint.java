@@ -1,6 +1,7 @@
 package com.hollow.booking.entryPoints;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hollow.booking.dto.ErrorResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,11 +24,7 @@ public class UnauthorizedEntryPoint implements AuthenticationEntryPoint {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(objectMapper.writeValueAsString(
-                Map.of(
-                        "error", "Unauthorized",
-                        "message", "Вы не авторизованны."
-                )
-        ));
+        ErrorResponse errorResponse = new ErrorResponse("401", "Вы не авторизованы.");
+        response.getWriter().write(objectMapper.writeValueAsString(errorResponse));
     }
 }
