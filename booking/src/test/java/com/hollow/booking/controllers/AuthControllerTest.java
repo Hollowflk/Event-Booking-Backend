@@ -57,7 +57,7 @@ class AuthControllerTest {
     @Test
     @DisplayName("Проверка регистрации")
     void register() throws Exception {
-        RegisterUserRequest request = new RegisterUserRequest("user", "password");
+        RegisterUserRequest request = new RegisterUserRequest("user@mail.com", "password");
 
         mockMvc.perform(post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -70,7 +70,7 @@ class AuthControllerTest {
     @Test
     @DisplayName("Проверка входа")
     void login() throws Exception {
-        UserLoginRequest userLoginRequest = new UserLoginRequest("user", "password");
+        UserLoginRequest userLoginRequest = new UserLoginRequest("user@mail.com", "password");
 
         Authentication authentication = mock(Authentication.class);
         UserDetails userDetails = mock(UserDetails.class);

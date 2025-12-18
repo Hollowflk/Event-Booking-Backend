@@ -125,7 +125,7 @@ class EventsControllerTest {
     @Test
     void deleteEvent() throws Exception {
         mockMvc.perform(delete("/admin/events/{id}", 1))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
         verify(eventsService, times(1)).delete(1);
     }
 }

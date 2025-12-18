@@ -19,7 +19,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Service
 @RequiredArgsConstructor
@@ -92,8 +94,19 @@ public class EventsServiceImpl implements EventsService {
                 .filter(user -> user.getSetting().isNotificationAboutNewEvent())
                 .forEach(user -> notification.send(user.getUsername(),
                         "Новое мероприятие!",
-                        String.format("%s%n%n%s%n%n Дата и время проведения: %s %s",
-                                events.getTitle(), events.getDescription(), events.getDate(), events.getTime())));
+                        createMessage(events)));
         return eventsMapper.toDTO(events);
+    }
+
+    private String createMessage(Events events) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+        LocalDateTime dateTime = LocalDateTime.of(events.getDate(), events.getTime());
+        String date = dateTime.format(formatter);
+        return String.format("""
+                Появилось новое мероприятие. %s.
+                Описание: %s
+                Дата и время проведения: %s
+                Всего доступных мест: %s
+                """, events.getTitle(), events.getDescription(), date, events.getPlaces());
     }
 }

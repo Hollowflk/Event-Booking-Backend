@@ -71,7 +71,7 @@ public class UserServiceImpl implements UserService {
         notificationSetting.setId(UUID.randomUUID());
         notificationSetting.setNotificationAboutNewEvent(false);
         notificationSetting.setRemindAboutEvent(false);
-        notificationSetting.setRemindHour(0);
+        notificationSetting.setRemindHour(1);
 
         user.setSetting(notificationSetting);
 
@@ -122,7 +122,7 @@ public class UserServiceImpl implements UserService {
         User user = findUser(username);
         user.getSetting().setNotificationAboutNewEvent(false);
         user.getSetting().setRemindAboutEvent(false);
-        user.getSetting().setRemindHour(0);
+        user.getSetting().setRemindHour(1);
         scheduleService.canselNotification(user.getId().toString());
         userRepository.save(user);
     }

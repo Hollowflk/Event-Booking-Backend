@@ -10,6 +10,11 @@ import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Formatter;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -24,8 +29,16 @@ public class RemindEventTask implements Job {
         EventsDTO eventsDTO = eventsService.findById(eventId);
         String to = jobExecutionContext.getMergedJobDataMap().getString("to");
         String subject = "Уведомление о предстоящем мероприятии";
-        String message = String.format("У вас запланировано мероприятие%s ", eventsDTO);
+        String message = createMessage(eventsDTO);
         log.info("Отправка уведомлений о предстоящем мероприятии");
         emailNotification.send(to, subject, message);
+    }
+
+    private String createMessage(EventsDTO eventsDTO) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+        String date = eventsDTO.dateTime().format(formatter);
+        return String.format("""
+                Здравствуйте, у вас запланировано мероприятие %s на дату %s.
+                """, eventsDTO.title(), date);
     }
 }

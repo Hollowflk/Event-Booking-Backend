@@ -20,7 +20,7 @@ public record NotificationSettingDTO(
         boolean notifyUpcoming,
 
         @Schema(description = "Указывается время за которое нужно уведомить до начала мероприятия.", example = "3")
-        int notifyBeforeHours
+        Integer notifyBeforeHours
 ) {
 
 }

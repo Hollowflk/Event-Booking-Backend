@@ -19,7 +19,7 @@ public record RequestUpdateNotificationSetting(
         @Schema(description = "Указывается время за которое нужно уведомить до начала мероприятия.", example = "3")
         @Min(value = 1, message = "Значение не должно быть меньше одного")
         @Max(value = 24, message = "Значение не должно быть больше 24")
-        int notifyBeforeHours
+        Integer notifyBeforeHours
 ) {
 
 }
