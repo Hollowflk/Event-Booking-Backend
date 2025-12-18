@@ -14,6 +14,7 @@ import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
 import com.hollow.booking.services.BookingService;
+import com.hollow.booking.task.CanselBookingService;
 import com.hollow.booking.task.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,7 @@ public class BookingServiceImpl implements BookingService {
     private final EventsRepository eventsRepository;
     private final BookingMapper bookingMapper;
     private final ScheduleService scheduleService;
+    private final CanselBookingService canselBookingService;
 
     @Override
     @Transactional(readOnly = true)
@@ -92,7 +94,7 @@ public class BookingServiceImpl implements BookingService {
         if (user.getSetting().isRemindAboutEvent()) {
             scheduleService.doScheduler(user, booking);
         }
-
+        canselBookingService.canselBookingIfConfirmationTimeEnd(booking);
         return bookingMapper.toDTO(booking);
     }
 

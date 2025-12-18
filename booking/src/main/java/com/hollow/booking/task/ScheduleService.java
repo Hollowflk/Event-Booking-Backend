@@ -50,17 +50,11 @@ public class ScheduleService {
         LocalDateTime dateTime = LocalDateTime.of(events.getDate(), events.getTime());
         LocalDateTime rememberTime = dateTime.minusHours(remindHour);
         log.info("Время напоминания: {}", rememberTime);
-        String cronExpression = String.format("0 %d %d %d %d ? %d",
-                rememberTime.getMinute(),
-                rememberTime.getHour(),
-                rememberTime.getDayOfMonth(),
-                rememberTime.getMonth().getValue(),
-                rememberTime.getYear());
-        log.info("CronExpression: {}", cronExpression);
+        String cronExpression = createCronExpression(rememberTime);
         TriggerKey triggerKey = TriggerKey.triggerKey(TRIGGER_NAME + user.getId(), NOTIFICATION_GROUP);
         try {
             if (scheduler.checkExists(triggerKey)) {
-                log.info("trigger найден");
+                log.info("trigger задачи по созданию уведомлений найден.");
                 Trigger newTrigger = getTrigger(user.getId().toString(), cronExpression);
                 scheduler.rescheduleJob(triggerKey, newTrigger);
             } else {
@@ -92,6 +86,17 @@ public class ScheduleService {
         } catch (SchedulerException e) {
             throw new SchedulerServiceException("Не удалось отключить уведомление.");
         }
+    }
+
+    private String createCronExpression(LocalDateTime dateTime) {
+        String cronExpression = String.format("0 %d %d %d %d ? %d",
+                dateTime.getMinute(),
+                dateTime.getHour(),
+                dateTime.getDayOfMonth(),
+                dateTime.getMonth().getValue(),
+                dateTime.getYear());
+        log.info("CronExpression: {}", cronExpression);
+        return cronExpression;
     }
 
 

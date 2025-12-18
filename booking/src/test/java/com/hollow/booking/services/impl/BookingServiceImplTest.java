@@ -14,6 +14,7 @@ import com.hollow.booking.mapper.EventsMapper;
 import com.hollow.booking.repository.BookingRepository;
 import com.hollow.booking.repository.EventsRepository;
 import com.hollow.booking.repository.UserRepository;
+import com.hollow.booking.task.CanselBookingService;
 import com.hollow.booking.task.ScheduleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -41,6 +42,7 @@ class BookingServiceImplTest {
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
     private final EventsRepository eventsRepository = Mockito.mock(EventsRepository.class);
     private final ScheduleService scheduleService = Mockito.mock(ScheduleService.class);
+    private final CanselBookingService canselBookingService = Mockito.mock(CanselBookingService.class);
     private BookingServiceImpl bookingService;
     private User user;
     private Events events;
@@ -52,7 +54,7 @@ class BookingServiceImplTest {
         uuid = UUID.randomUUID();
         EventsMapper eventsMapper = new EventsMapper();
         BookingMapper bookingMapper = new BookingMapper(eventsMapper);
-        bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper, scheduleService);
+        bookingService = new BookingServiceImpl(repository, userRepository, eventsRepository, bookingMapper, scheduleService, canselBookingService);
         NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         eventsDTO = EventsDTO.builder()
                 .id(1)
