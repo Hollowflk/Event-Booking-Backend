@@ -48,11 +48,14 @@ const EventForm: React.FC<EventFormProps> = ({ mode }) => {
     try {
       setLoading(true);
       const eventData = await apiService.getEvent(parseInt(id!));
+      const date = new Date(eventData.dateTime);
+      const offset = date.getTimezoneOffset();
+      const localDate = new Date(date.getTime() - offset * 60_000);
       setEvent(eventData);
       reset({
         title: eventData.title,
         description: eventData.description,
-        dateTime: new Date(eventData.dateTime).toISOString().slice(0, 16),
+        dateTime: localDate.toISOString().slice(0, 16),
         totalTickets: eventData.totalTickets,
         coverUrl: eventData.coverUrl,
       });
@@ -88,7 +91,6 @@ const EventForm: React.FC<EventFormProps> = ({ mode }) => {
           totalTickets: data.totalTickets,
           coverUrl: data.coverUrl,
         };
-        
         await apiService.updateEvent(parseInt(id!), updateData);
         toast.success('Мероприятие обновлено');
       }
@@ -248,4 +250,4 @@ const EventForm: React.FC<EventFormProps> = ({ mode }) => {
   );
 };
 
-export default EventForm; 
+export default EventForm;
