@@ -1,5 +1,5 @@
 # Используем официальный Node.js образ для сборки
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 # Устанавливаем рабочую директорию
 WORKDIR /app
