@@ -65,7 +65,7 @@ public class ScheduleService {
                 );
             }
         } catch (SchedulerException e) {
-            throw new SchedulerServiceException("Не удалось создать задачу.");
+            throw new SchedulerServiceException("Не удалось создать задачу.", e);
         }
     }
 
@@ -84,7 +84,7 @@ public class ScheduleService {
                 scheduler.deleteJob(new JobKey(JOB_NAME + userId, NOTIFICATION_GROUP));
             }
         } catch (SchedulerException e) {
-            throw new SchedulerServiceException("Не удалось отключить уведомление.");
+            throw new SchedulerServiceException("Не удалось отключить уведомление.", e);
         }
     }
 

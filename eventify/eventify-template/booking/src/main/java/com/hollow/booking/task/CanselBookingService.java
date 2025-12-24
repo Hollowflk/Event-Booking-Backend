@@ -58,7 +58,7 @@ public class CanselBookingService {
                 );
             }
         } catch (SchedulerException e) {
-            throw new SchedulerServiceException("Не удалось создать задачу.");
+            throw new SchedulerServiceException("Не удалось создать задачу.", e);
         }
     }
 
