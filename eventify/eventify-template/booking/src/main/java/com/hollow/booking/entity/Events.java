@@ -36,6 +36,9 @@ public class Events {
     @Column(name = "places")
     private int places;
 
+    @Column(name = "cover_url")
+    private String coverUrl;
+
     @Column(name = "available_places")
     private int availablePlaces;
 

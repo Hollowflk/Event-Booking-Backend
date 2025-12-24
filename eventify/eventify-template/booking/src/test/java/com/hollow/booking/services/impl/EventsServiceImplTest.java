@@ -47,7 +47,7 @@ class EventsServiceImplTest {
         user.setSetting(setting);
         eventsService = new EventsServiceImpl(repository, new EventsMapper(), userRepository, notification, bookingRepository);
         events = new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
-                LocalTime.of(12, 12), 50, 50, true);
+                LocalTime.of(12, 12), 50,"", 50, true);
     }
 
     @Test
@@ -55,7 +55,7 @@ class EventsServiceImplTest {
     void findById() {
         int id = 0;
         EventsDTO expected = new EventsDTO(0, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
-                50, 50, true);
+                50, 50, true, "");
 
 
         when(repository.findById(id)).thenReturn(Optional.ofNullable(events));
@@ -68,16 +68,16 @@ class EventsServiceImplTest {
     void findAll() {
         List<EventsDTO> expected = List.of(
                 new EventsDTO(0, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
-                        50, 50, true),
+                        50, 50, true, ""),
                 new EventsDTO(1, "name", "description", LocalDateTime.of(2022, 11, 22, 12, 12),
-                        50, 50, true)
+                        50, 50, true, "")
         );
 
         when(repository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 new Events(0, "name", "description", LocalDate.of(2022, 11, 22),
-                        LocalTime.of(12, 12), 50, 50, true),
+                        LocalTime.of(12, 12), 50, "", 50, true),
                 new Events(1, "name", "description", LocalDate.of(2022, 11, 22),
-                        LocalTime.of(12, 12), 50, 50, true)
+                        LocalTime.of(12, 12), 50, "", 50, true)
         )));
 
         assertThat(eventsService.findAll(Pageable.ofSize(1)).getContent()).isEqualTo(expected);
@@ -89,10 +89,10 @@ class EventsServiceImplTest {
     void update() {
         int id = 0;
         EventUpdateRequest request = new EventUpdateRequest("updated", "description",
-                OffsetDateTime.of(LocalDateTime.of(2025, 12, 15, 14, 0), ZoneOffset.ofHours(3)), 30);
+                OffsetDateTime.of(LocalDateTime.of(2025, 12, 15, 14, 0), ZoneOffset.ofHours(3)), 30, "");
 
         EventsDTO expected = new EventsDTO(0, "updated", "description", LocalDateTime.of(2025, 12, 15, 14, 0),
-                30, 10, true);
+                30, 10, true, "");
 
         when(repository.findById(id)).thenReturn(Optional.of(events));
         when(bookingRepository.findAllByEvents_Id(id)).thenReturn(List.of(
@@ -119,7 +119,7 @@ class EventsServiceImplTest {
     @DisplayName("Сохранение события")
     void save() {
         EventCreateRequest request = new EventCreateRequest("name", "description",
-                LocalDateTime.of(2022, 11, 22, 12, 12), 50);
+                LocalDateTime.of(2022, 11, 22, 12, 12), 50, "");
         when(repository.save(any(Events.class))).thenAnswer(invocationOnMock -> {
             Events argument = invocationOnMock.getArgument(0);
             argument.setId(0);

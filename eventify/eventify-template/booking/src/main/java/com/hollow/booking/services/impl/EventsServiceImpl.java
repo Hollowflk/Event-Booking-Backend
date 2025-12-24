@@ -59,6 +59,9 @@ public class EventsServiceImpl implements EventsService {
         events.setDate(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalDate());
         events.setTime(updatedEvents.dateTime().atZoneSameInstant(ZoneId.of("Europe/Moscow")).toLocalTime());
         events.setPlaces(updatedEvents.totalTickets());
+        if (!updatedEvents.coverUrl().isBlank()) {
+            events.setCoverUrl(updatedEvents.coverUrl());
+        }
 
         int bookingCount = bookingRepository.findAllByEvents_Id(eventId)
                 .stream().mapToInt(Booking::getBookingPlaces)
@@ -86,6 +89,9 @@ public class EventsServiceImpl implements EventsService {
         events.setDate(eventsCreateRequest.dateTime().toLocalDate());
         events.setTime(eventsCreateRequest.dateTime().toLocalTime());
         events.setPlaces(eventsCreateRequest.totalTickets());
+        if (!eventsCreateRequest.coverUrl().isBlank()) {
+            events.setCoverUrl(eventsCreateRequest.coverUrl());
+        }
         events.setAvailablePlaces(eventsCreateRequest.totalTickets());
         events.setAvailable(true);
         eventsRepository.save(events);

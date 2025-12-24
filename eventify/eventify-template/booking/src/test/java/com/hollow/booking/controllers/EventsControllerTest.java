@@ -53,13 +53,13 @@ class EventsControllerTest {
     void getEvents() throws Exception {
         Page<EventsDTO> dtoPage = new PageImpl<>(List.of(
                 new EventsDTO(1, "name", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
-                        100, 100, true),
+                        100, 100, true, ""),
                 new EventsDTO(2, "name", "des", LocalDateTime.of(2025, 12, 14, 12, 0),
-                        100, 100, true),
+                        100, 100, true, ""),
                 new EventsDTO(3, "name", "des", LocalDateTime.of(2025, 12, 16, 12, 0)
-                        , 100, 100, true),
+                        , 100, 100, true, ""),
                 new EventsDTO(4, "name", "des", LocalDateTime.of(2025, 12, 18, 12, 0)
-                        , 100, 100, true)
+                        , 100, 100, true, "")
         ));
 
         when(eventsService.findAll(any(Pageable.class))).thenReturn(dtoPage);
@@ -75,7 +75,7 @@ class EventsControllerTest {
 
         int id = 1;
         EventsDTO dto = new EventsDTO(1, "name", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
-                100, 100, true);
+                100, 100, true, "");
 
         when(eventsService.findById(id)).thenReturn(dto);
 
@@ -87,10 +87,10 @@ class EventsControllerTest {
     @Test
     @DisplayName("Создание мероприятия")
     void createEvent() throws Exception {
-        EventCreateRequest eventCreateRequest = new EventCreateRequest("name", "des",LocalDateTime.of(2022, 12, 12, 12, 12) , 100);
+        EventCreateRequest eventCreateRequest = new EventCreateRequest("name", "des",LocalDateTime.of(2022, 12, 12, 12, 12) , 100, "");
 
         EventsDTO dto = new EventsDTO(1, "name", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
-                100, 100, true);
+                100, 100, true, "");
 
         when(eventsService.save(eventCreateRequest)).thenReturn(dto);
 
@@ -106,10 +106,10 @@ class EventsControllerTest {
     @DisplayName("Обновление мероприятия")
     void updateEvent() throws Exception {
         int eventId = 1;
-        EventUpdateRequest eventUpdateRequest = new EventUpdateRequest("update", "des", OffsetDateTime.of(LocalDateTime.of(2022, 12, 12, 12, 12), ZoneOffset.ofHours(3)), 100);
+        EventUpdateRequest eventUpdateRequest = new EventUpdateRequest("update", "des", OffsetDateTime.of(LocalDateTime.of(2022, 12, 12, 12, 12), ZoneOffset.ofHours(3)), 100, "");
 
         EventsDTO dto = new EventsDTO(1, "update", "des", LocalDateTime.of(2025, 12, 12, 12, 0),
-                100, 100, true);
+                100, 100, true, "");
 
         when(eventsService.update(anyInt(), any(EventUpdateRequest.class))).thenReturn(dto);
 

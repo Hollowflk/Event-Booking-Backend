@@ -28,6 +28,9 @@ public record EventCreateRequest(
         @Schema(description = "Всего билетов на мероприятие.",
                 example = "100")
         @Min(value = 1)
-        int totalTickets
+        int totalTickets,
+
+        @Schema(description = "Обложка мероприятия. Указывается ссылка на картинку.", nullable = true)
+        String coverUrl
 ) {
 }

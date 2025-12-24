@@ -31,5 +31,8 @@ public record EventsDTO(
         int availableTickets,
 
         @Schema(description = "Мероприятие доступно ?.", example = "true")
-        boolean isAvailable) {
+        boolean isAvailable,
+
+        @Schema(description = "Обложка мероприятия.", nullable = true)
+        String coverUrl) {
 }
