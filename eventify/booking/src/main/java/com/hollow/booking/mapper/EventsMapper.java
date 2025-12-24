@@ -21,6 +21,7 @@ public class EventsMapper {
                 .totalTickets(events.getPlaces())
                 .availableTickets(events.getAvailablePlaces())
                 .isAvailable(events.isAvailable())
+                .coverUrl(events.getCoverUrl())
                 .build();
     }
 
@@ -35,6 +36,7 @@ public class EventsMapper {
                 .places(dto.totalTickets())
                 .availablePlaces(dto.availableTickets())
                 .isAvailable(dto.isAvailable())
+                .coverUrl(dto.coverUrl())
                 .build();
     }
 

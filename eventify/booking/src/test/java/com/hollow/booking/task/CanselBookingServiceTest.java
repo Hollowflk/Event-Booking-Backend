@@ -45,7 +45,7 @@ class CanselBookingServiceTest {
     void setUp() {
         User user = new User(UUID.randomUUID(), "Test@user.ru", "password", UsersRole.USER);
         userId = user.getId().toString();
-        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, 10, true);
+        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, "", 10, true);
         booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), false);
         canselBookingService = new CanselBookingService(scheduler);
     }

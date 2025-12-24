@@ -28,6 +28,9 @@ public record EventUpdateRequest(
         @Schema(description = "Обновленное количество билетов на мероприятие.",
                 example = "30")
         @Min(value = 1)
-        int totalTickets
+        int totalTickets,
+
+        @Schema(description = "Обложка мероприятия. Указывается ссылка на картинку.", nullable = true)
+        String coverUrl
 ) {
 }

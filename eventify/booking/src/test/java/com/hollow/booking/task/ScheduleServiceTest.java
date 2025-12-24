@@ -48,7 +48,7 @@ class ScheduleServiceTest {
         User user = new User(userId, "Test@user.ru", "password", UsersRole.USER);
         NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         user.setSetting(setting);
-        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, 10, true);
+        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, "", 10, true);
         Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), false);
         when(scheduler.checkExists(any(TriggerKey.class))).thenReturn(false);
         scheduleService.doScheduler(user, booking);
@@ -70,7 +70,7 @@ class ScheduleServiceTest {
         User user = new User(userId, "Test@user.ru", "password", UsersRole.USER);
         NotificationSetting setting = new NotificationSetting(UUID.randomUUID(), user, true, true, 12);
         user.setSetting(setting);
-        Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, 10, true);
+        Events events = new Events(1, "evet", "event", LocalDate.now(), LocalTime.now(), 10, "", 10, true);
         Booking booking = new Booking(1, user, events, 2, LocalDateTime.now(), LocalDateTime.now().plusDays(7), false);
         TriggerKey triggerKey = TriggerKey.triggerKey("trigger_" + userId, "notificationGroup");
         when(scheduler.checkExists(triggerKey)).thenReturn(true);

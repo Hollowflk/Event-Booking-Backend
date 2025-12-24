@@ -17,6 +17,8 @@
       <module name="booking" options="-parameters" />
       <module name="booking.main" options="-parameters" />
       <module name="booking.test" options="-parameters" />
+      <module name="com.hollow.booking.main" options="-parameters" />
+      <module name="com.hollow.booking.test" options="-parameters" />
     </option>
   </component>
 </project>

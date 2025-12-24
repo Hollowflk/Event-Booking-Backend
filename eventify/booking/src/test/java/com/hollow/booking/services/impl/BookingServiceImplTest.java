@@ -64,11 +64,12 @@ class BookingServiceImplTest {
                 .totalTickets(100)
                 .availableTickets(84)
                 .isAvailable(true)
+                .coverUrl("")
                 .build();
         user = new User(uuid, "Test1@user.ru", "user", UsersRole.USER);
         user.setSetting(setting);
         events = new Events(1, "name", "description", LocalDate.of(2012, 12, 12), LocalTime.of(12, 12),
-                100, 84, true);
+                100, "", 84, true);
 
     }
 
@@ -134,6 +135,7 @@ class BookingServiceImplTest {
                 .totalTickets(100)
                 .availableTickets(81)
                 .isAvailable(true)
+                .coverUrl("")
                 .build();
 
         BookingDTO expectedDTO = new BookingDTO(0, uuid, expectedEventDto, "Test1@user.ru", 3, false,

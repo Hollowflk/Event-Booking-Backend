@@ -42,7 +42,7 @@ class CanselBookingTaskTest {
         User user = new User(UUID.randomUUID(), "Test@user.ru", "password", UsersRole.USER);
         EventsMapper eventsMapper = new EventsMapper();
         BookingMapper bookingMapper = new BookingMapper(eventsMapper);
-        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, 10, true);
+        Events events = new Events(1, "event", "event", LocalDate.of(2025, 12, 15), LocalTime.of(12, 0), 10, "", 10, true);
         expectedDTO = BookingDTO.builder()
                 .id(1)
                 .userId(user.getId())
